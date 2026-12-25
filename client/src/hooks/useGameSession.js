@@ -4,12 +4,10 @@ import { ALL_ROLES, PHASES, ROLES } from '../../../shared/constants.js';
 import {
   advanceToNextTurn,
   castJuryVote,
-  confirmTurn,
+  chooseAction,
   createInitialGameState,
   investigateClue,
   judgeBreakTie,
-  playCardToZone,
-  recallCardFromZone,
   runBotActions,
   sanitizeStateForRole,
   startMatch
@@ -19,7 +17,7 @@ export function useGameSession() {
   const socketRef = useRef(null);
   const sandboxFullStateRef = useRef(null);
 
-  const [mode, setMode] = useState('lobby'); // 'lobby' | 'online' | 'sandbox'
+  const [mode, setMode] = useState('lobby');
   const [myRole, setMyRole] = useState(ROLES.PROSECUTION);
   const [roomStatus, setRoomStatus] = useState(null);
   const [gameState, setGameState] = useState(null);
@@ -164,70 +162,28 @@ export function useGameSession() {
     [mode, myRole, syncSandboxView]
   );
 
-  const playCard = useCallback(
-    (instanceId, zone) => {
+  const selectAction = useCallback(
+    (actionId) => {
       setError(null);
       if (mode === 'sandbox') {
         const full = structuredClone(sandboxFullStateRef.current);
-        const res = playCardToZone(full, myRole, instanceId, zone);
-        if (res.error) {
-          setError(res.error);
-          return false;
-        }
-        sandboxFullStateRef.current = full;
-        syncSandboxView(myRole);
-        return true;
-      }
-
-      socketRef.current?.emit('play_card', { instanceId, zone }, (res) => {
-        if (res && !res.ok) setError(res.error);
-      });
-      return true;
-    },
-    [mode, myRole, syncSandboxView]
-  );
-
-  const recallCard = useCallback(
-    (instanceId, zone) => {
-      setError(null);
-      if (mode === 'sandbox') {
-        const full = structuredClone(sandboxFullStateRef.current);
-        const res = recallCardFromZone(full, myRole, instanceId, zone);
+        const res = chooseAction(full, myRole, actionId);
         if (res.error) {
           setError(res.error);
           return;
         }
+        runBotActions(full);
         sandboxFullStateRef.current = full;
         syncSandboxView(myRole);
         return;
       }
 
-      socketRef.current?.emit('recall_card', { instanceId, zone }, (res) => {
+      socketRef.current?.emit('choose_action', { actionId }, (res) => {
         if (res && !res.ok) setError(res.error);
       });
     },
     [mode, myRole, syncSandboxView]
   );
-
-  const confirmCurrentTurn = useCallback(() => {
-    setError(null);
-    if (mode === 'sandbox') {
-      const full = structuredClone(sandboxFullStateRef.current);
-      const res = confirmTurn(full, myRole);
-      if (res.error) {
-        setError(res.error);
-        return;
-      }
-      runBotActions(full);
-      sandboxFullStateRef.current = full;
-      syncSandboxView(myRole);
-      return;
-    }
-
-    socketRef.current?.emit('confirm_turn', (res) => {
-      if (res && !res.ok) setError(res.error);
-    });
-  }, [mode, myRole, syncSandboxView]);
 
   const sendJuryVote = useCallback(
     (vote) => {
@@ -252,11 +208,11 @@ export function useGameSession() {
   );
 
   const sendJudgeBreakTie = useCallback(
-    (zone, favoredRole) => {
+    (favoredRole) => {
       setError(null);
       if (mode === 'sandbox') {
         const full = structuredClone(sandboxFullStateRef.current);
-        const res = judgeBreakTie(full, zone, favoredRole);
+        const res = judgeBreakTie(full, favoredRole);
         if (res.error) {
           setError(res.error);
           return;
@@ -265,7 +221,7 @@ export function useGameSession() {
         syncSandboxView(myRole);
         return;
       }
-      socketRef.current?.emit('judge_break_tie', { zone, favoredRole }, (res) => {
+      socketRef.current?.emit('judge_break_tie', { favoredRole }, (res) => {
         if (res && !res.ok) setError(res.error);
       });
     },
@@ -345,9 +301,7 @@ export function useGameSession() {
     startSandbox,
     switchSandboxRole,
     investigate,
-    playCard,
-    recallCard,
-    confirmCurrentTurn,
+    selectAction,
     sendJuryVote,
     sendJudgeBreakTie,
     nextTurn,

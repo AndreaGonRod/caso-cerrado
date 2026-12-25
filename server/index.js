@@ -8,11 +8,9 @@ import { ALL_ROLES, PHASES, ROLES } from '../shared/constants.js';
 import {
   advanceToNextTurn,
   castJuryVote,
-  confirmTurn,
+  chooseAction,
   investigateClue,
   judgeBreakTie,
-  playCardToZone,
-  recallCardFromZone,
   runBotActions,
   sanitizeStateForRole,
   startMatch
@@ -112,37 +110,11 @@ io.on('connection', (socket) => {
     if (typeof callback === 'function') callback({ ok: true });
   });
 
-  socket.on('play_card', ({ instanceId, zone }, callback) => {
+  socket.on('choose_action', ({ actionId }, callback) => {
     const found = getRoomBySocket(socket.id);
     if (!found) return;
     const { room, role } = found;
-    const res = playCardToZone(room.gameState, role, instanceId, zone);
-    if (res.error) {
-      if (typeof callback === 'function') callback({ ok: false, error: res.error });
-      return;
-    }
-    broadcastRoomState(room);
-    if (typeof callback === 'function') callback({ ok: true });
-  });
-
-  socket.on('recall_card', ({ instanceId, zone }, callback) => {
-    const found = getRoomBySocket(socket.id);
-    if (!found) return;
-    const { room, role } = found;
-    const res = recallCardFromZone(room.gameState, role, instanceId, zone);
-    if (res.error) {
-      if (typeof callback === 'function') callback({ ok: false, error: res.error });
-      return;
-    }
-    broadcastRoomState(room);
-    if (typeof callback === 'function') callback({ ok: true });
-  });
-
-  socket.on('confirm_turn', (callback) => {
-    const found = getRoomBySocket(socket.id);
-    if (!found) return;
-    const { room, role } = found;
-    const res = confirmTurn(room.gameState, role);
+    const res = chooseAction(room.gameState, role, actionId);
     if (res.error) {
       if (typeof callback === 'function') callback({ ok: false, error: res.error });
       return;
@@ -171,7 +143,7 @@ io.on('connection', (socket) => {
     if (typeof callback === 'function') callback({ ok: true });
   });
 
-  socket.on('judge_break_tie', ({ zone, favoredRole }, callback) => {
+  socket.on('judge_break_tie', ({ favoredRole }, callback) => {
     const found = getRoomBySocket(socket.id);
     if (!found) return;
     const { room, role } = found;
@@ -179,7 +151,7 @@ io.on('connection', (socket) => {
       if (typeof callback === 'function') callback({ ok: false, error: 'Solo el Juez puede desempatar.' });
       return;
     }
-    const res = judgeBreakTie(room.gameState, zone, favoredRole);
+    const res = judgeBreakTie(room.gameState, favoredRole);
     if (res.error) {
       if (typeof callback === 'function') callback({ ok: false, error: res.error });
       return;

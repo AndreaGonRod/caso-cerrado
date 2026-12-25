@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  CheckCircle2,
   Copy,
   Check,
-  Coins,
   LogOut,
   Scale,
   ArrowRight,
@@ -16,9 +14,12 @@ import {
   User,
   ScrollText,
   Search,
+  ShieldAlert,
+  Sparkles,
+  MessageSquare,
   X
 } from 'lucide-react';
-import { ALL_ROLES, PHASES, ROLES, ROLE_LABELS, ZONES } from '../../shared/constants.js';
+import { ALL_ROLES, PHASES, ROLES, ROLE_LABELS } from '../../shared/constants.js';
 import { useGameSession } from './hooks/useGameSession.js';
 import { courtAudio } from './utils/soundEffects.js';
 import { Lobby } from './components/Lobby.jsx';
@@ -26,8 +27,6 @@ import { JuryScale } from './components/JuryScale.jsx';
 import { CluedoBoard } from './components/CluedoBoard.jsx';
 import { JudgeJuryPanel } from './components/JudgeJuryPanel.jsx';
 import { RulesModal } from './components/RulesModal.jsx';
-import { TrialZone } from './components/TrialZone.jsx';
-import { CardItem } from './components/CardItem.jsx';
 import { RoleAvatar } from './components/CardArtwork.jsx';
 import { GavelOverlay } from './components/GavelOverlay.jsx';
 import { CluedoModal } from './components/CluedoModal.jsx';
@@ -50,18 +49,15 @@ export default function App() {
     startSandbox,
     switchSandboxRole,
     investigate,
-    playCard,
-    recallCard,
-    confirmCurrentTurn,
+    selectAction,
     sendJuryVote,
     sendJudgeBreakTie,
     nextTurn,
     rematch,
-    leaveMatch
+    leaveMatch,
+    sendReaction
   } = useGameSession();
 
-  const [selectedCardId, setSelectedCardId] = useState(null);
-  const [draggingCardId, setDraggingCardId] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [muted, setMuted] = useState(false);
   const [showRules, setShowRules] = useState(false);
@@ -77,13 +73,9 @@ export default function App() {
     const prevPhase = prevPhaseRef.current;
     if (prevPhase !== gameState.phase) {
       if (gameState.phase === PHASES.RESOLUTION) {
-        if (gameState.lastResolution?.objectionsTriggered > 0) {
-          courtAudio.playObjectionSound();
-        } else {
-          courtAudio.playGavelSound();
-        }
-        setGavelLabel('¡REVELACIÓN!');
-        setTimeout(() => setGavelLabel(null), 1200);
+        courtAudio.playGavelSound();
+        setGavelLabel('¡RESOLUCIÓN DEL ESTRADO!');
+        setTimeout(() => setGavelLabel(null), 1100);
       } else if (gameState.phase === PHASES.GAME_OVER) {
         courtAudio.playVerdictSound();
         setGavelLabel('¡CASO CERRADO!');
@@ -135,10 +127,6 @@ export default function App() {
   const rivalRole = myRole === ROLES.PROSECUTION ? ROLES.DEFENSE : ROLES.PROSECUTION;
   const me = isLawyer ? gameState.players[myRole] : gameState.players[ROLES.PROSECUTION];
 
-  const activeCardId = draggingCardId || selectedCardId;
-  const selectedCard = isLawyer
-    ? me.hand.find((c) => c.instanceId === activeCardId) || null
-    : null;
   const isDispute = gameState.phase === PHASES.DISPUTE;
   const isResolution = gameState.phase === PHASES.RESOLUTION;
   const isWaiting = gameState.phase === PHASES.WAITING;
@@ -148,6 +136,13 @@ export default function App() {
   const hasAnyBots = gameState.bots && Object.values(gameState.bots).some(Boolean);
   const unrevealedCount = (gameState.caseFile?.clues || []).filter((c) => !c.revealed).length;
 
+  const scene = gameState.currentScene;
+  const myActions = isLawyer
+    ? myRole === ROLES.PROSECUTION
+      ? scene?.prosecutionActions || []
+      : scene?.defenseActions || []
+    : [];
+
   const handleCopyCode = () => {
     if (!roomStatus?.code) return;
     navigator.clipboard.writeText(roomStatus.code);
@@ -155,50 +150,22 @@ export default function App() {
     setTimeout(() => setCopiedCode(false), 1800);
   };
 
-  const handlePlaceInZone = (zoneKey) => {
-    if (!selectedCard || !isLawyer) return;
-    const ok = playCard(selectedCard.instanceId, zoneKey);
-    if (ok) {
-      courtAudio.playCardSound();
-      setSelectedCardId(null);
-      setDraggingCardId(null);
-    }
-  };
-
-  const handleDropCard = (instanceId, zoneKey) => {
-    if (!isLawyer) return;
-    const ok = playCard(instanceId, zoneKey);
-    if (ok) {
-      courtAudio.playCardSound();
-      setSelectedCardId(null);
-      setDraggingCardId(null);
-    }
-  };
-
-  const handleRecallCard = (instanceId, zoneKey) => {
-    if (!isLawyer) return;
-    courtAudio.playCardSound();
-    recallCard(instanceId, zoneKey);
-  };
-
-  const handleSwitchSandbox = (role) => {
-    setSelectedCardId(null);
-    setDraggingCardId(null);
-    switchSandboxRole(role);
-  };
-
-  let stepHint = '';
-  if (isDispute && isLawyer) {
-    if (me.confirmed) stepHint = 'Esperando al rival...';
-    else if (selectedCard) stepHint = `Toca una mesa iluminada para colocar "${selectedCard.nombre}"`;
-    else stepHint = '1. Elige una acción abajo  →  2. Ponla en una mesa  →  3. Pulsa LISTO';
-  } else if (isResolution) {
-    stepHint = 'Resultado de la vista. Pulsa SIGUIENTE para continuar.';
-  }
-
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-stone-100 relative courtroom-bg">
       {gavelLabel && <GavelOverlay label={gavelLabel} />}
+
+      {activeReaction && (
+        <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+          <div className="animate-objection-pop px-8 py-4 rounded-2xl border-4 border-amber-300 bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 shadow-2xl text-center">
+            <span className="block text-xs uppercase tracking-widest text-amber-100 font-bold mb-1">
+              {ROLE_LABELS[activeReaction.role]}
+            </span>
+            <span className="font-serif-court text-4xl font-extrabold text-white">
+              {activeReaction.label}
+            </span>
+          </div>
+        </div>
+      )}
 
       <header className="bg-[#111520]/95 border-b border-amber-500/25 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-3">
@@ -207,7 +174,7 @@ export default function App() {
             Caso Cerrado
           </span>
           {gameState.caseFile && (
-            <span className="hidden md:inline text-xs text-stone-400 border-l border-stone-700 pl-3">
+            <span className="hidden md:inline text-xs text-stone-300 border-l border-stone-700 pl-3">
               {gameState.caseFile.title}
             </span>
           )}
@@ -228,7 +195,7 @@ export default function App() {
               {ALL_ROLES.map((r) => (
                 <button
                   key={r}
-                  onClick={() => handleSwitchSandbox(r)}
+                  onClick={() => switchSandboxRole(r)}
                   className={`px-2 py-0.5 rounded text-xs font-semibold cursor-pointer ${
                     myRole === r ? 'bg-amber-500 text-stone-950' : 'text-stone-400'
                   }`}
@@ -242,14 +209,10 @@ export default function App() {
           {!isWaiting && (
             <button
               onClick={() => setShowCluedo((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
-                showCluedo
-                  ? 'bg-amber-500 text-stone-950 border-amber-300'
-                  : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/40 text-amber-200'
-              }`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
-              <span>Pistas ({unrevealedCount})</span>
+              <span>Pistas Cluedo ({unrevealedCount})</span>
             </button>
           )}
 
@@ -336,7 +299,7 @@ export default function App() {
           </div>
         </div>
       ) : (
-        <main className="flex-1 w-full max-w-[1500px] mx-auto px-4 py-3 flex flex-col gap-3 min-h-0">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 min-h-0">
           <JuryScale
             juryScale={gameState.juryScale}
             turn={gameState.turn}
@@ -350,99 +313,106 @@ export default function App() {
               seats={roomStatus?.seats}
               juryVote={gameState.juryVote}
               judgeUsedTieBreak={gameState.judgeUsedTieBreak}
-              zones={gameState.zones}
+              lastResolution={gameState.lastResolution}
               onCastJuryVote={sendJuryVote}
               onBreakTie={sendJudgeBreakTie}
             />
           )}
 
-          <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-3">
-            {ZONES.map((zoneKey) => {
-              const canPlaceSelected = Boolean(
-                isLawyer &&
-                  isDispute &&
-                  selectedCard &&
-                  !me.confirmed &&
-                  me.credibility >= selectedCard.coste &&
-                  (selectedCard.zonaTarget === 'any' || selectedCard.zonaTarget === zoneKey)
-              );
+          <div className="flex-1 min-h-0 rounded-3xl border-2 border-[#542b1e] bg-gradient-to-b from-[#24130d]/90 via-[#121726]/95 to-[#0b101b]/95 p-5 shadow-2xl flex flex-col justify-between gap-4 overflow-y-auto">
+            {scene && (
+              <div className="flex flex-col items-center text-center gap-3 my-auto">
+                <div className="w-20 h-20 rounded-full bg-amber-500/15 border-2 border-amber-400/60 flex items-center justify-center text-5xl shadow-xl">
+                  {scene.avatar}
+                </div>
+                <div className="px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold uppercase tracking-wider">
+                  Estrado · {scene.witness}
+                </div>
+                <blockquote className="max-w-3xl text-lg sm:text-2xl font-serif-court text-amber-50 leading-relaxed">
+                  {scene.statement}
+                </blockquote>
+              </div>
+            )}
 
-              const zoneClue = (gameState.caseFile?.clues || []).find(
-                (c) => c.zone === zoneKey && c.revealed
-              );
-              const clueBonus = zoneClue
-                ? {
-                    mine: zoneClue.favoredRole === (isLawyer ? myRole : ROLES.PROSECUTION) ? zoneClue.bonusPower : 0,
-                    rival: zoneClue.favoredRole === rivalRole ? zoneClue.bonusPower : 0
-                  }
-                : null;
+            {isResolution && gameState.lastResolution && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+                <div
+                  className={`p-4 rounded-2xl border-2 ${
+                    gameState.lastResolution.winner === ROLES.PROSECUTION
+                      ? 'bg-rose-950/40 border-rose-400'
+                      : 'bg-black/35 border-stone-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold uppercase text-rose-300">
+                      ⚖️ Defensa de la Víctima
+                    </span>
+                    <span className="font-mono-code text-sm font-black text-white">
+                      Fuerza: {gameState.lastResolution.prosScore}
+                    </span>
+                  </div>
+                  <div className="text-base font-bold text-stone-100">
+                    {gameState.lastResolution.prosecutionAction?.label}
+                  </div>
+                  <p className="text-xs text-stone-300 mt-1">
+                    {gameState.lastResolution.prosecutionAction?.detail}
+                  </p>
+                </div>
 
-              return (
-                <TrialZone
-                  key={zoneKey}
-                  zoneKey={zoneKey}
-                  zoneData={gameState.zones[zoneKey]}
-                  myRole={isLawyer ? myRole : ROLES.PROSECUTION}
-                  phase={gameState.phase}
-                  clueBonus={clueBonus}
-                  canPlaceSelected={canPlaceSelected}
-                  hasSelectedCard={Boolean(selectedCard)}
-                  confirmed={!isLawyer || me.confirmed}
-                  onPlaceHere={handlePlaceInZone}
-                  onDropCard={handleDropCard}
-                  onRecallCard={handleRecallCard}
-                />
-              );
-            })}
+                <div
+                  className={`p-4 rounded-2xl border-2 ${
+                    gameState.lastResolution.winner === ROLES.DEFENSE
+                      ? 'bg-sky-950/40 border-sky-400'
+                      : 'bg-black/35 border-stone-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold uppercase text-sky-300">
+                      🛡️ Defensa del Acusado
+                    </span>
+                    <span className="font-mono-code text-sm font-black text-white">
+                      Fuerza: {gameState.lastResolution.defScore}
+                    </span>
+                  </div>
+                  <div className="text-base font-bold text-stone-100">
+                    {gameState.lastResolution.defenseAction?.label}
+                  </div>
+                  <p className="text-xs text-stone-300 mt-1">
+                    {gameState.lastResolution.defenseAction?.detail}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="bg-[#121622]/95 border border-amber-500/30 rounded-2xl p-3 shadow-xl shrink-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-3">
+          <div className="bg-[#121622]/95 border border-amber-500/30 rounded-2xl p-4 shadow-xl shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2.5">
                 <RoleAvatar role={myRole} size="sm" />
                 <span className="font-serif-court text-sm font-bold text-amber-100">
-                  {ROLE_LABELS[myRole]}
+                  Tu Rol: {ROLE_LABELS[myRole]}
                 </span>
-                {isLawyer && (
-                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-black font-mono-code">
-                    <Coins className="w-4 h-4" />
-                    {me.credibility}
-                  </span>
-                )}
               </div>
 
-              {stepHint && (
-                <span className="text-xs sm:text-sm font-medium text-amber-200/90">
-                  {stepHint}
-                </span>
-              )}
-
               <div className="flex items-center gap-2">
+                {['¡OBJECIÓN!', '¡PROTESTO!'].map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => sendReaction(label)}
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-700 border border-rose-500/40 text-rose-100 text-xs font-bold cursor-pointer"
+                  >
+                    {label}
+                  </button>
+                ))}
+
                 {isDispute && mode === 'sandbox' && !hasAnyBots && isLawyer && me.confirmed && (
                   <button
-                    onClick={() => handleSwitchSandbox(rivalRole)}
-                    className="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => switchSandboxRole(rivalRole)}
+                    className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <ArrowLeftRight className="w-4 h-4" />
                     <span>Pasar a {ROLE_LABELS[rivalRole]}</span>
-                  </button>
-                )}
-
-                {isDispute && isLawyer && (
-                  <button
-                    onClick={() => {
-                      setSelectedCardId(null);
-                      confirmCurrentTurn();
-                    }}
-                    disabled={me.confirmed}
-                    className={`px-5 py-2 rounded-xl font-black text-sm flex items-center gap-2 transition cursor-pointer ${
-                      me.confirmed
-                        ? 'bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 cursor-default'
-                        : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-stone-950 shadow-lg shadow-emerald-500/25'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>{me.confirmed ? 'ESPERANDO...' : 'LISTO'}</span>
                   </button>
                 )}
 
@@ -455,7 +425,7 @@ export default function App() {
                     <span>
                       {mode === 'online' && myReadyForNext && myRole !== ROLES.JUDGE
                         ? 'ESPERANDO...'
-                        : 'SIGUIENTE'}
+                        : 'SIGUIENTE TESTIMONIO'}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -463,49 +433,66 @@ export default function App() {
               </div>
             </div>
 
-            {isLawyer && (
-              <div className="flex items-center justify-center gap-3 overflow-x-auto pt-2 pb-1 court-scrollbar">
-                {me.hand.map((card) => {
-                  const affordable = me.credibility >= card.coste;
-                  const canSelect = isDispute && !me.confirmed && affordable;
-
+            {isDispute && isLawyer && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {myActions.map((act) => {
+                  const chosen = me.selectedActionId === act.id;
                   return (
-                    <div key={card.instanceId} className="shrink-0">
-                      <CardItem
-                        card={card}
-                        selected={selectedCardId === card.instanceId}
-                        disabled={!canSelect}
-                        draggable={canSelect}
-                        onDragStart={(e) => {
-                          if (!canSelect) return;
-                          e.dataTransfer.setData('text/plain', card.instanceId);
-                          setDraggingCardId(card.instanceId);
-                        }}
-                        onDragEnd={() => setDraggingCardId(null)}
-                        onClick={
-                          canSelect
-                            ? () =>
-                                setSelectedCardId((prev) =>
-                                  prev === card.instanceId ? null : card.instanceId
-                                )
-                            : undefined
-                        }
-                      />
-                    </div>
+                    <button
+                      key={act.id}
+                      type="button"
+                      disabled={me.confirmed}
+                      onClick={() => {
+                        courtAudio.playCardSound();
+                        selectAction(act.id);
+                      }}
+                      className={`p-3.5 rounded-xl border-2 text-left transition flex items-start gap-3 ${
+                        chosen
+                          ? 'bg-emerald-950/50 border-emerald-400 ring-2 ring-emerald-400/40'
+                          : me.confirmed
+                            ? 'opacity-45 border-stone-800 bg-black/20 cursor-not-allowed'
+                            : 'bg-[#1a2133] hover:bg-[#222c44] border-amber-500/35 hover:border-amber-300 cursor-pointer'
+                      }`}
+                    >
+                      <div className="p-2 rounded-lg bg-amber-500/15 text-amber-300 shrink-0 mt-0.5">
+                        {act.type === 'objection' ? (
+                          <ShieldAlert className="w-5 h-5 text-rose-400" />
+                        ) : act.type === 'contradiction' ? (
+                          <Sparkles className="w-5 h-5 text-emerald-400" />
+                        ) : (
+                          <MessageSquare className="w-5 h-5 text-amber-300" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-sm text-amber-50">{act.label}</span>
+                          <span className="px-2 py-0.5 rounded bg-black/40 text-amber-300 font-mono-code text-xs font-bold shrink-0">
+                            +{act.impact}
+                          </span>
+                        </div>
+                        <p className="text-xs text-stone-300 mt-1">{act.detail}</p>
+                      </div>
+                    </button>
                   );
                 })}
               </div>
+            )}
+
+            {isDispute && isLawyer && me.confirmed && (
+              <p className="mt-2 text-center text-xs text-emerald-300 font-semibold">
+                Has presentado tu alegato. Esperando a {ROLE_LABELS[rivalRole]}...
+              </p>
             )}
           </div>
         </main>
       )}
 
       {showCluedo && gameState && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-[#111520] border border-amber-500/40 rounded-2xl p-4 shadow-2xl flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg bg-[#111520] border border-amber-500/40 rounded-2xl p-5 shadow-2xl flex flex-col max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-3">
               <span className="font-serif-court text-base font-bold text-amber-200">
-                Pistas del Caso (Cluedo)
+                Expediente Cluedo
               </span>
               <button
                 onClick={() => setShowCluedo(false)}
@@ -518,7 +505,7 @@ export default function App() {
               caseFile={gameState.caseFile}
               phase={gameState.phase}
               myRole={myRole}
-              credibility={isLawyer ? me.credibility : 0}
+              investigatedThisTurn={isLawyer ? me.investigatedThisTurn : false}
               confirmed={isLawyer ? me.confirmed : false}
               onInvestigate={(id) => {
                 investigate(id);
