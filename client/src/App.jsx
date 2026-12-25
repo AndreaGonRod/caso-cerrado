@@ -395,9 +395,8 @@ export default function App() {
                         {ROLE_LABELS[rivalRole]}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-stone-400 font-mono-code">
-                        <span title="Cartas en mano">🃏 {rival.handCount}</span>
-                        <span title="Mazo">📚 {rival.deckCount}</span>
-                        <span title="Credibilidad" className="text-amber-300">
+                        <span title="Acciones disponibles">⚡ {rival.handCount}</span>
+                        <span title="Influencia" className="text-amber-300">
                           🪙 {rival.credibility}
                         </span>
                       </div>
@@ -472,18 +471,11 @@ export default function App() {
                   {isLawyer && (
                     <div className="flex items-center gap-2">
                       <div
-                        title="Credibilidad disponible"
+                        title="Influencia disponible"
                         className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black font-mono-code"
                       >
                         <Coins className="w-3.5 h-3.5" />
-                        <span>{me.credibility}</span>
-                      </div>
-                      <div
-                        title="Cartas en mazo"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-stone-800 border border-stone-700 text-stone-300 text-xs font-mono-code"
-                      >
-                        <Layers className="w-3 h-3" />
-                        <span>{me.deckCount}</span>
+                        <span>Influencia: {me.credibility}</span>
                       </div>
                     </div>
                   )}
@@ -528,7 +520,7 @@ export default function App() {
                       }`}
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>{me.confirmed ? 'Esperando...' : 'Confirmar Turno'}</span>
+                      <span>{me.confirmed ? 'Esperando...' : 'Cerrar Alegato'}</span>
                     </button>
                   )}
 
@@ -541,7 +533,7 @@ export default function App() {
                       <span>
                         {mode === 'online' && myReadyForNext && myRole !== ROLES.JUDGE
                           ? 'Esperando...'
-                          : 'Siguiente Turno'}
+                          : 'Siguiente Vista'}
                       </span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
@@ -553,7 +545,7 @@ export default function App() {
                 <div className="flex items-center justify-center gap-3 overflow-x-auto pt-2 pb-1 px-2 court-scrollbar">
                   {me.hand.length === 0 ? (
                     <p className="text-xs text-stone-500 italic py-4 mx-auto">
-                      Sin cartas en mano.
+                      Sin acciones disponibles en esta vista.
                     </p>
                   ) : (
                     me.hand.map((card) => {

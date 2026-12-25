@@ -136,7 +136,7 @@ export function runPreparationPhase(state) {
   state.logs.push(
     createLog(
       state.turn,
-      `Turno ${state.turn} — Preparación: Ambos bandos roban hasta ${CARDS_PER_DRAW} cartas y reciben +${CREDIBILITY_PER_TURN} Credibilidad.`,
+      `Vista ${state.turn} — Preparación: Ambos bandos disponen de ${CARDS_PER_DRAW} acciones nuevas y +${CREDIBILITY_PER_TURN} Influencia.`,
       'info'
     )
   );
@@ -258,7 +258,7 @@ export function playCardToZone(state, role, instanceId, zone) {
   state.logs.push(
     createLog(
       state.turn,
-      `${ROLE_LABELS[role]} colocó una carta oculta en ${ZONE_LABELS[zone]}.`,
+      `${ROLE_LABELS[role]} preparó una acción reservada en ${ZONE_LABELS[zone]}.`,
       'action'
     )
   );
@@ -293,7 +293,7 @@ export function recallCardFromZone(state, role, instanceId, zone) {
   state.logs.push(
     createLog(
       state.turn,
-      `${ROLE_LABELS[role]} retiró una carta de ${ZONE_LABELS[zone]}.`,
+      `${ROLE_LABELS[role]} retiró su acción de ${ZONE_LABELS[zone]}.`,
       'action'
     )
   );

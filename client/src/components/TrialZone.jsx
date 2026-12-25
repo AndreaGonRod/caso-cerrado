@@ -122,7 +122,7 @@ export function TrialZone({
       <div className="flex-1 flex flex-col justify-between gap-2 py-1.5 z-10">
         <div className="flex-1 rounded-lg bg-black/30 border border-white/5 p-2 flex flex-wrap gap-2 items-center justify-center relative">
           {rivalCards.length === 0 ? (
-            <span className="text-xs text-stone-500 italic">Rival sin cartas</span>
+            <span className="text-xs text-stone-500 italic">Sin alegatos del rival</span>
           ) : (
             rivalCards.map((card) => (
               <CardItem
@@ -140,7 +140,7 @@ export function TrialZone({
         <div className="flex-1 rounded-lg bg-black/35 border border-white/5 p-2 flex flex-wrap gap-2 items-center justify-center relative">
           {myCards.length === 0 ? (
             <span className="text-xs text-stone-500 italic">
-              {canPlaceSelected && !confirmed ? 'Clic o suelta tu carta aquí' : 'Tus cartas aquí'}
+              {canPlaceSelected && !confirmed ? 'Clic o suelta tu acción aquí' : 'Presenta aquí tus argumentos'}
             </span>
           ) : (
             myCards.map((card) => (

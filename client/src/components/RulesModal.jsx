@@ -21,9 +21,9 @@ export function RulesModal({ onClose }) {
           <div className="flex gap-3 p-3 rounded-xl bg-black/30 border border-stone-800">
             <Layers className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-amber-200 mb-0.5">1. Prepara tu Estrategia (Máx. 6 Turnos)</h3>
+              <h3 className="font-semibold text-amber-200 mb-0.5">1. Prepara tu Estrategia (Máx. 6 Vistas)</h3>
               <p className="text-stone-400 leading-relaxed">
-                Cada turno robas <strong>4 cartas</strong> y ganas <strong>+2 de Credibilidad</strong> (tu recurso para jugar cartas).
+                En cada vista dispones de <strong>4 nuevas acciones</strong> y ganas <strong>+2 de Influencia</strong> para presentar pruebas, testigos o leyes.
               </p>
             </div>
           </div>
@@ -31,9 +31,9 @@ export function RulesModal({ onClose }) {
           <div className="flex gap-3 p-3 rounded-xl bg-black/30 border border-stone-800">
             <Coins className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-sky-200 mb-0.5">2. Juega Boca Abajo (Farol y Táctica)</h3>
+              <h3 className="font-semibold text-sky-200 mb-0.5">2. Investiga y Actúa en Secreto</h3>
               <p className="text-stone-400 leading-relaxed">
-                El círculo dorado arriba a la izquierda es el <strong>Coste</strong>; el número de la derecha es el <strong>Poder</strong>. Arrastra o haz clic para colocar cartas en <em>Pruebas Físicas</em>, <em>Testigos</em> o <em>Leyes</em> y pulsa <strong>Confirmar Turno</strong>.
+                El círculo dorado es el <strong>Coste en Influencia</strong>; el número de la derecha es su <strong>Impacto</strong>. Arrastra tus acciones a <em>Pruebas Físicas</em>, <em>Testigos</em> o <em>Leyes</em>, interroga pistas del tablón y pulsa <strong>Cerrar Alegato</strong>.
               </p>
             </div>
           </div>
@@ -43,7 +43,7 @@ export function RulesModal({ onClose }) {
             <div>
               <h3 className="font-semibold text-rose-200 mb-0.5">3. Revelación y Objeciones</h3>
               <p className="text-stone-400 leading-relaxed">
-                Al confirmar ambos, las cartas se voltean. Las cartas de <strong>Objeción</strong> anulan cartas rivales en su zona. Quien gane más zonas mueve el marcador <strong>1 casilla</strong> (o <strong>2</strong> si gana las 3 zonas).
+                Al cerrar alegatos ambos bandos, se revelan las jugadas. Las <strong>Objeciones</strong> anulan argumentos rivales en su mesa. Quien gane más mesas inclina al jurado <strong>1 paso</strong> (o <strong>2</strong> si domina las 3).
               </p>
             </div>
           </div>

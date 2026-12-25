@@ -1,5 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PHASES, ROLES, ROLE_LABELS } from '../../../shared/constants.js';
+
+const RPG_DIALOGUES = [
+  {
+    id: 'press',
+    label: '🗣️ «¡Exijo que el testigo aclare esto!»',
+    reply: 'Magistrado Thorne: «Tiene la palabra, letrado. El jurado toma nota de su insistencia.»'
+  },
+  {
+    id: 'logic',
+    label: '🧠 «Señores del jurado, usen la lógica»',
+    reply: 'Portavoz del Jurado: «Escuchamos sus argumentos con máxima atención.»'
+  },
+  {
+    id: 'calm',
+    label: '⚖️ «Los hechos hablan por sí solos»',
+    reply: 'Magistrado Thorne: «Mantengamos el decoro en la sala. Presenten sus alegatos.»'
+  }
+];
 
 export function CourtroomStage({
   phase,
@@ -12,25 +30,31 @@ export function CourtroomStage({
   activeEvent,
   onReaction
 }) {
+  const [customReply, setCustomReply] = useState(null);
+
   let speaker = 'Magistrado Thorne (Juez)';
   let speakerSide = 'judge';
   let line = '';
   let stepBadge = '';
 
-  if (phase === PHASES.DISPUTE) {
+  if (customReply) {
+    speaker = 'Diálogo en Sala';
+    line = customReply;
+    stepBadge = phase === PHASES.DISPUTE ? 'Tu turno de actuar' : 'Resolución';
+  } else if (phase === PHASES.DISPUTE) {
     if (confirmed) {
       speakerSide = myRole;
       speaker = ROLE_LABELS[myRole];
-      line = `«Señoría, dejo mis pruebas del Turno ${turn} sobre la mesa. Que hable la otra parte.»`;
+      line = `«Señoría, he presentado mis alegatos de la Vista ${turn}. Esperando réplica.»`;
       stepBadge = 'Esperando al rival...';
     } else if (hasSelectedCard) {
       speakerSide = 'judge';
-      line = '«Adelante, letrado. Coloque esa prueba en una de las zonas iluminadas abajo.»';
-      stepBadge = 'Paso 2: Suelta o haz clic en una zona';
+      line = '«Adelante, letrado. Elige en qué mesa del estrado quieres presentar esa acción.»';
+      stepBadge = 'Paso 2: Elige mesa (Pruebas, Testigos o Leyes)';
     } else {
       speakerSide = 'judge';
-      line = `«Vista ${turn} de "${caseFile?.title}". Presenten sus argumentos o interroguen testigos.»`;
-      stepBadge = 'Paso 1: Elige una carta o investiga una pista';
+      line = `«Vista ${turn} de "${caseFile?.title}". Elige una acción abajo o investiga una pista del caso.»`;
+      stepBadge = 'Paso 1: Elige acción o investiga pista';
     }
   } else if (phase === PHASES.RESOLUTION) {
     const delta = lastResolution?.scaleDelta || 0;
@@ -40,9 +64,9 @@ export function CourtroomStage({
     } else if (delta < 0) {
       line = `«¡La Defensa del Acusado siembra la duda! (${delta} hacia Inocente)»`;
     } else {
-      line = '«Empate técnico en este asalto. Ningún bando mueve la balanza del jurado.»';
+      line = '«Empate en este asalto. Ningún bando logra mover al jurado.»';
     }
-    stepBadge = 'Pulsa "Siguiente Turno" para continuar';
+    stepBadge = 'Pulsa "Siguiente Vista" para continuar';
   } else {
     speakerSide = 'judge';
     line = '«¡Orden! El jurado ha emitido su veredicto definitivo. Caso cerrado.»';
@@ -109,13 +133,26 @@ export function CourtroomStage({
         </div>
       </div>
 
-      {onReaction && (
-        <div className="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] text-stone-400">
-            Acciones de rol en sala:
-          </span>
+      <div className="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {RPG_DIALOGUES.map((dlg) => (
+            <button
+              key={dlg.id}
+              type="button"
+              onClick={() => {
+                setCustomReply(dlg.reply);
+                setTimeout(() => setCustomReply(null), 4000);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/25 border border-amber-500/30 text-amber-100 text-[11px] font-medium transition cursor-pointer"
+            >
+              {dlg.label}
+            </button>
+          ))}
+        </div>
+
+        {onReaction && (
           <div className="flex flex-wrap items-center gap-1.5">
-            {['¡OBJECIÓN!', '¡PROTESTO!', '¡ES MENTIRA!', '¡SILENCIO!'].map((label) => (
+            {['¡OBJECIÓN!', '¡PROTESTO!'].map((label) => (
               <button
                 key={label}
                 type="button"
@@ -126,8 +163,8 @@ export function CourtroomStage({
               </button>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

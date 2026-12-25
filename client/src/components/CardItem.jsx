@@ -35,9 +35,9 @@ export function CardItem({
           <Lock className="w-6 h-6 text-amber-300" />
         </div>
         <span className="font-serif-court text-xs tracking-widest uppercase text-amber-200/90 text-center leading-snug">
-          Prueba
+          Argumento
           <br />
-          Oculta
+          Reservado
         </span>
       </div>
     );
@@ -89,7 +89,7 @@ export function CardItem({
 
       <div className="flex items-center justify-between gap-1 z-10">
         <span
-          title="Coste de Credibilidad"
+          title="Coste de Influencia"
           className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 text-stone-950 font-mono-code text-sm font-black shadow border border-amber-100"
         >
           {card.coste}
@@ -98,7 +98,7 @@ export function CardItem({
         {card.effectKey && <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />}
 
         <span
-          title="Poder"
+          title="Impacto en el Jurado"
           className={`inline-flex items-center justify-center min-w-7 h-7 px-1.5 rounded-md font-mono-code text-sm font-black border shadow ${
             isBoosted
               ? 'bg-emerald-500 text-stone-950 border-emerald-200'

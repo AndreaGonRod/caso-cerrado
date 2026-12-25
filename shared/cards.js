@@ -1,98 +1,98 @@
 export const PROSECUTION_CARDS = [
   {
     id: 'pros_prueba_incriminatoria',
-    nombre: 'Prueba Clave',
+    nombre: 'Presentar Prueba Clave',
     coste: 2,
     tipo: 'evidencia',
     zonaTarget: 'physical',
     poder: 5,
-    descripcionEfecto: 'Prueba física directa de gran peso.'
+    descripcionEfecto: 'Aporta un indicio físico decisivo.'
   },
   {
     id: 'pros_huellas_dactilares',
-    nombre: 'Rastro en Escena',
+    nombre: 'Señalar Rastro',
     coste: 1,
     tipo: 'evidencia',
     zonaTarget: 'physical',
     poder: 3,
-    descripcionEfecto: 'Indicio material encontrado en el lugar.'
+    descripcionEfecto: 'Destaca un detalle en la escena.'
   },
   {
     id: 'pros_registro_bancario',
-    nombre: 'Móvil Oculto',
+    nombre: 'Exponer Móvil',
     coste: 2,
     tipo: 'evidencia',
     zonaTarget: 'any',
     poder: 4,
     effectKey: 'steal_credibility_1',
-    descripcionEfecto: 'Si ganas la zona: +1 Credibilidad.'
+    descripcionEfecto: 'Si convences aquí: +1 Influencia.'
   },
   {
     id: 'pros_informe_balistico',
-    nombre: 'Peritaje Oficial',
+    nombre: 'Informe Pericial',
     coste: 3,
     tipo: 'evidencia',
     zonaTarget: 'physical',
     poder: 7,
-    descripcionEfecto: 'Informe técnico contundente.'
+    descripcionEfecto: 'Prueba técnica irrefutable.'
   },
   {
     id: 'pros_testigo_directo',
-    nombre: 'Testigo Presencial',
+    nombre: 'Llamar a Testigo',
     coste: 2,
     tipo: 'testigo',
     zonaTarget: 'witnesses',
     poder: 5,
-    descripcionEfecto: 'Vio al acusado en el momento clave.'
+    descripcionEfecto: 'Declara haber visto al acusado.'
   },
   {
     id: 'pros_perito_forense',
-    nombre: 'Experto de Sala',
+    nombre: 'Respaldo de Experto',
     coste: 1,
     tipo: 'testigo',
     zonaTarget: 'witnesses',
     poder: 2,
     effectKey: 'boost_allies_2',
-    descripcionEfecto: '+2 Poder a tus otras cartas aquí.'
+    descripcionEfecto: '+2 Impacto a tus otros alegatos aquí.'
   },
   {
     id: 'pros_informante_clave',
-    nombre: 'Confidente',
+    nombre: 'Confidencia Rápida',
     coste: 0,
     tipo: 'testigo',
     zonaTarget: 'witnesses',
     poder: 2,
     effectKey: 'draw_1_card',
-    descripcionEfecto: 'Gratis. Robas 1 carta extra.'
+    descripcionEfecto: 'Gratis. Prepara 1 acción extra.'
   },
   {
     id: 'pros_precedente_supremo',
-    nombre: 'Precedente Legal',
+    nombre: 'Citar Precedente',
     coste: 2,
     tipo: 'ley',
     zonaTarget: 'procedure',
     poder: 4,
     effectKey: 'double_if_alone',
-    descripcionEfecto: 'Doble poder (8) si está sola aquí.'
+    descripcionEfecto: 'Doble impacto (8) si va solo aquí.'
   },
   {
     id: 'pros_agravante_legal',
-    nombre: 'Agravante Penal',
+    nombre: 'Aplicar Agravante',
     coste: 1,
     tipo: 'ley',
     zonaTarget: 'procedure',
     poder: 3,
     effectKey: 'drain_rival_cred_1',
-    descripcionEfecto: 'Si ganas la zona: rival -1 Cred.'
+    descripcionEfecto: 'Si convences aquí: rival -1 Influencia.'
   },
   {
     id: 'pros_orden_allanamiento',
-    nombre: 'Orden Judicial',
+    nombre: 'Validar Orden',
     coste: 0,
     tipo: 'ley',
     zonaTarget: 'procedure',
     poder: 2,
-    descripcionEfecto: 'Valida pruebas sin gastar Credibilidad.'
+    descripcionEfecto: 'Asegura el procedimiento sin coste.'
   },
   {
     id: 'pros_objecion_irrelevante',
@@ -102,7 +102,7 @@ export const PROSECUTION_CARDS = [
     zonaTarget: 'any',
     poder: 0,
     effectKey: 'cancel_highest',
-    descripcionEfecto: 'Anula la carta rival más fuerte aquí.'
+    descripcionEfecto: 'Anula el mayor argumento rival aquí.'
   },
   {
     id: 'pros_objecion_desacato',
@@ -112,29 +112,29 @@ export const PROSECUTION_CARDS = [
     zonaTarget: 'any',
     poder: 1,
     effectKey: 'cancel_all_non_obj',
-    descripcionEfecto: 'Anula todas las pruebas rivales aquí.'
+    descripcionEfecto: 'Anula todos los alegatos rivales aquí.'
   }
 ];
 
 export const DEFENSE_CARDS = [
   {
     id: 'def_duda_razonable',
-    nombre: 'Duda Razonable',
+    nombre: 'Sembrar Duda Razonable',
     coste: 2,
     tipo: 'ley',
     zonaTarget: 'any',
     poder: 4,
     effectKey: 'double_if_alone',
-    descripcionEfecto: 'Doble poder (8) si está sola aquí.'
+    descripcionEfecto: 'Doble impacto (8) si va solo aquí.'
   },
   {
     id: 'def_cadena_rota',
-    nombre: 'Custodia Rota',
+    nombre: 'Impugnar Custodia',
     coste: 2,
     tipo: 'evidencia',
     zonaTarget: 'physical',
     poder: 5,
-    descripcionEfecto: 'Demuestra que la prueba fue alterada.'
+    descripcionEfecto: 'Demuestra que la prueba se alteró.'
   },
   {
     id: 'def_contra_peritaje',
@@ -144,7 +144,7 @@ export const DEFENSE_CARDS = [
     zonaTarget: 'physical',
     poder: 2,
     effectKey: 'boost_allies_2',
-    descripcionEfecto: '+2 Poder a tus otras cartas aquí.'
+    descripcionEfecto: '+2 Impacto a tus otros alegatos aquí.'
   },
   {
     id: 'def_video_coartada',
@@ -153,16 +153,16 @@ export const DEFENSE_CARDS = [
     tipo: 'evidencia',
     zonaTarget: 'physical',
     poder: 7,
-    descripcionEfecto: 'Evidencia sólida a favor del acusado.'
+    descripcionEfecto: 'Demostración física de inocencia.'
   },
   {
     id: 'def_coartada_solidaria',
-    nombre: 'Coartada Sólida',
+    nombre: 'Presentar Coartada',
     coste: 2,
     tipo: 'testigo',
     zonaTarget: 'witnesses',
     poder: 5,
-    descripcionEfecto: 'Sitúa al acusado lejos del lugar.'
+    descripcionEfecto: 'Sitúa al acusado lejos de la escena.'
   },
   {
     id: 'def_testigo_caracter',
@@ -172,36 +172,36 @@ export const DEFENSE_CARDS = [
     zonaTarget: 'witnesses',
     poder: 3,
     effectKey: 'steal_credibility_1',
-    descripcionEfecto: 'Si ganas la zona: +1 Credibilidad.'
+    descripcionEfecto: 'Si convences aquí: +1 Influencia.'
   },
   {
     id: 'def_vecino_observador',
-    nombre: 'Vecino Atento',
+    nombre: 'Declaración Espontánea',
     coste: 0,
     tipo: 'testigo',
     zonaTarget: 'witnesses',
     poder: 2,
     effectKey: 'draw_1_card',
-    descripcionEfecto: 'Gratis. Robas 1 carta extra.'
+    descripcionEfecto: 'Gratis. Prepara 1 acción extra.'
   },
   {
     id: 'def_vicio_forma',
-    nombre: 'Vicio de Forma',
+    nombre: 'Denunciar Vicio Formal',
     coste: 2,
     tipo: 'ley',
     zonaTarget: 'procedure',
     poder: 5,
-    descripcionEfecto: 'Fallo legal en la acusación.'
+    descripcionEfecto: 'Señala un error grave del proceso.'
   },
   {
     id: 'def_presuncion_inocencia',
-    nombre: 'Presunción Inocencia',
+    nombre: 'Presunción de Inocencia',
     coste: 1,
     tipo: 'ley',
     zonaTarget: 'procedure',
     poder: 3,
     effectKey: 'drain_rival_cred_1',
-    descripcionEfecto: 'Si ganas la zona: rival -1 Cred.'
+    descripcionEfecto: 'Si convences aquí: rival -1 Influencia.'
   },
   {
     id: 'def_habeas_corpus',
@@ -210,7 +210,7 @@ export const DEFENSE_CARDS = [
     tipo: 'ley',
     zonaTarget: 'procedure',
     poder: 2,
-    descripcionEfecto: 'Defensa procesal gratuita.'
+    descripcionEfecto: 'Protección legal sin coste.'
   },
   {
     id: 'def_objecion_inadmisible',
@@ -220,17 +220,17 @@ export const DEFENSE_CARDS = [
     zonaTarget: 'any',
     poder: 0,
     effectKey: 'cancel_highest',
-    descripcionEfecto: 'Anula la carta rival más fuerte aquí.'
+    descripcionEfecto: 'Anula el mayor argumento rival aquí.'
   },
   {
     id: 'def_objecion_nulidad',
-    nombre: 'Nulidad Probatoria',
+    nombre: 'Pedir Nulidad',
     coste: 2,
     tipo: 'objecion',
     zonaTarget: 'any',
     poder: 1,
     effectKey: 'cancel_all_non_obj',
-    descripcionEfecto: 'Anula todas las pruebas rivales aquí.'
+    descripcionEfecto: 'Anula todos los alegatos rivales aquí.'
   }
 ];
 
