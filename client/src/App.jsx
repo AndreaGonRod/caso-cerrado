@@ -25,7 +25,7 @@ import { useGameSession } from './hooks/useGameSession.js';
 import { courtAudio } from './utils/soundEffects.js';
 import { Lobby } from './components/Lobby.jsx';
 import { JuryScale } from './components/JuryScale.jsx';
-import { CourtNarrator } from './components/CourtNarrator.jsx';
+import { CourtroomStage } from './components/CourtroomStage.jsx';
 import { CluedoBoard } from './components/CluedoBoard.jsx';
 import { JudgeJuryPanel } from './components/JudgeJuryPanel.jsx';
 import { RulesModal } from './components/RulesModal.jsx';
@@ -354,16 +354,6 @@ export default function App() {
       ) : (
         <main className="flex-1 w-full px-4 py-3 flex flex-col lg:flex-row gap-4 min-h-0">
           <aside className="w-full lg:w-96 shrink-0 flex flex-col gap-3 min-h-0">
-            <CourtNarrator
-              phase={gameState.phase}
-              turn={gameState.turn}
-              myRole={myRole}
-              confirmed={isLawyer ? me.confirmed : true}
-              hasSelectedCard={Boolean(selectedCard)}
-              activeEvent={gameState.activeEvent}
-              lastResolution={gameState.lastResolution}
-            />
-
             <CluedoBoard
               caseFile={gameState.caseFile}
               phase={gameState.phase}
@@ -385,8 +375,8 @@ export default function App() {
             />
           </aside>
 
-          <section className="flex-1 min-w-0 flex flex-col gap-2 min-h-0">
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-2 shrink-0">
+          <section className="flex-1 min-w-0 flex flex-col gap-2.5 min-h-0">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5 shrink-0">
               <div className={isLawyer ? 'xl:col-span-8' : 'xl:col-span-12'}>
                 <JuryScale
                   juryScale={gameState.juryScale}
@@ -404,7 +394,7 @@ export default function App() {
                       <div className="text-xs font-bold text-stone-100 truncate">
                         {ROLE_LABELS[rivalRole]}
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-stone-400 font-mono-code">
+                      <div className="flex items-center gap-2 text-xs text-stone-400 font-mono-code">
                         <span title="Cartas en mano">🃏 {rival.handCount}</span>
                         <span title="Mazo">📚 {rival.deckCount}</span>
                         <span title="Credibilidad" className="text-amber-300">
@@ -415,17 +405,29 @@ export default function App() {
                   </div>
 
                   {rival.confirmed ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold shrink-0">
                       <UserCheck className="w-3.5 h-3.5" /> Listo
                     </span>
                   ) : (
-                    <span className="text-[11px] text-amber-300/80 animate-pulse shrink-0">
+                    <span className="text-xs text-amber-300/80 animate-pulse shrink-0">
                       Pensando...
                     </span>
                   )}
                 </div>
               )}
             </div>
+
+            <CourtroomStage
+              phase={gameState.phase}
+              turn={gameState.turn}
+              myRole={myRole}
+              caseFile={gameState.caseFile}
+              confirmed={isLawyer ? me.confirmed : true}
+              hasSelectedCard={Boolean(selectedCard)}
+              lastResolution={gameState.lastResolution}
+              activeEvent={gameState.activeEvent}
+              onReaction={sendReaction}
+            />
 
             <div className="flex-1 min-h-0 p-2.5 rounded-2xl bg-gradient-to-b from-[#2f160f]/80 via-[#1a1210]/85 to-[#0c111b]/90 border-2 border-[#542b1e]/90 shadow-2xl flex flex-col">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 flex-1 min-h-0">
