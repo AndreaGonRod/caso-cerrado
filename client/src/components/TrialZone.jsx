@@ -14,6 +14,7 @@ export function TrialZone({
   zoneData,
   myRole,
   phase,
+  clueBonus,
   canPlaceSelected,
   hasSelectedCard,
   confirmed,
@@ -87,39 +88,49 @@ export function TrialZone({
       </div>
 
       <div className="flex-1 flex flex-col justify-between gap-2 py-2">
-        <div className="flex-1 rounded-xl bg-black/25 p-2 flex flex-wrap gap-2 items-center justify-center">
-          {rivalCards.map((card) => (
-            <CardItem
-              key={card.instanceId}
-              card={card}
-              compact
-              revealAnimation={isResolution}
-            />
-          ))}
+        <div className="flex-1 rounded-xl bg-black/25 p-2 flex flex-col items-center justify-center relative">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-rose-300/70 mb-1">
+            Rival {clueBonus?.rival > 0 ? `(🔎 +${clueBonus.rival} pista)` : ''}
+          </span>
+          <div className="flex flex-wrap gap-2 items-center justify-center">
+            {rivalCards.map((card) => (
+              <CardItem
+                key={card.instanceId}
+                card={card}
+                compact
+                revealAnimation={isResolution}
+              />
+            ))}
+          </div>
         </div>
 
-        <div className="flex-1 rounded-xl bg-black/35 border border-white/5 p-2 flex flex-wrap gap-2 items-center justify-center">
-          {myCards.length === 0 && canPlaceSelected && !confirmed && (
-            <span className="text-sm font-semibold text-amber-300 animate-pulse">
-              + Colocar aquí
-            </span>
-          )}
-          {myCards.map((card) => (
-            <CardItem
-              key={card.instanceId}
-              card={card}
-              compact
-              revealAnimation={isResolution}
-              onClick={
-                phase === PHASES.DISPUTE && !confirmed
-                  ? (e) => {
-                      e.stopPropagation();
-                      onRecallCard(card.instanceId, zoneKey);
-                    }
-                  : undefined
-              }
-            />
-          ))}
+        <div className="flex-1 rounded-xl bg-black/35 border border-white/5 p-2 flex flex-col items-center justify-center relative">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300/70 mb-1">
+            Tú {clueBonus?.mine > 0 ? `(🔎 +${clueBonus.mine} pista)` : ''}
+          </span>
+          <div className="flex flex-wrap gap-2 items-center justify-center">
+            {myCards.length === 0 && canPlaceSelected && !confirmed && (
+              <span className="text-sm font-semibold text-amber-300 animate-pulse">
+                + Colocar aquí
+              </span>
+            )}
+            {myCards.map((card) => (
+              <CardItem
+                key={card.instanceId}
+                card={card}
+                compact
+                revealAnimation={isResolution}
+                onClick={
+                  phase === PHASES.DISPUTE && !confirmed
+                    ? (e) => {
+                        e.stopPropagation();
+                        onRecallCard(card.instanceId, zoneKey);
+                      }
+                    : undefined
+                }
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>

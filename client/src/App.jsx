@@ -367,6 +367,16 @@ export default function App() {
                   (selectedCard.zonaTarget === 'any' || selectedCard.zonaTarget === zoneKey)
               );
 
+              const zoneClue = (gameState.caseFile?.clues || []).find(
+                (c) => c.zone === zoneKey && c.revealed
+              );
+              const clueBonus = zoneClue
+                ? {
+                    mine: zoneClue.favoredRole === (isLawyer ? myRole : ROLES.PROSECUTION) ? zoneClue.bonusPower : 0,
+                    rival: zoneClue.favoredRole === rivalRole ? zoneClue.bonusPower : 0
+                  }
+                : null;
+
               return (
                 <TrialZone
                   key={zoneKey}
@@ -374,6 +384,7 @@ export default function App() {
                   zoneData={gameState.zones[zoneKey]}
                   myRole={isLawyer ? myRole : ROLES.PROSECUTION}
                   phase={gameState.phase}
+                  clueBonus={clueBonus}
                   canPlaceSelected={canPlaceSelected}
                   hasSelectedCard={Boolean(selectedCard)}
                   confirmed={!isLawyer || me.confirmed}
