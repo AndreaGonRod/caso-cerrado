@@ -157,7 +157,7 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
                   />
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1.5 court-scrollbar">
                   {PRESET_CASES.map((c) => (
                     <button
                       key={c.id}
@@ -169,7 +169,18 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
                           : 'bg-black/25 border-stone-700/70 text-stone-300 hover:border-stone-500'
                       }`}
                     >
-                      <div className="text-sm font-bold">{c.title}</div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold">{c.title}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                            c.tone === 'absurdo'
+                              ? 'bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40'
+                              : 'bg-stone-700/70 text-stone-200 border border-stone-600'
+                          }`}
+                        >
+                          {c.tone === 'absurdo' ? 'Absurdo' : 'Serio'}
+                        </span>
+                      </div>
                       <div className="text-xs sm:text-[13px] text-stone-400 mt-1 leading-relaxed line-clamp-2">
                         {c.summary}
                       </div>

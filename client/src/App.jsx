@@ -360,6 +360,7 @@ export default function App() {
               myRole={myRole}
               confirmed={isLawyer ? me.confirmed : true}
               hasSelectedCard={Boolean(selectedCard)}
+              activeEvent={gameState.activeEvent}
               lastResolution={gameState.lastResolution}
             />
 
@@ -486,7 +487,7 @@ export default function App() {
                   )}
 
                   <div className="hidden sm:flex items-center gap-1">
-                    {['¡OBJECIÓN!', '¡PROTESTO!'].map((label) => (
+                    {['¡OBJECIÓN!', '¡PROTESTO!', '¡ES MENTIRA!', '¡SILENCIO!'].map((label) => (
                       <button
                         key={label}
                         type="button"
