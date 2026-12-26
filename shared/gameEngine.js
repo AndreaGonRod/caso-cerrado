@@ -10,6 +10,22 @@ import { PRESET_CASES } from './cases.js';
 
 let logCounter = 1;
 
+const PRESET_CLUE_ORDER = {
+  case_opera: ['clue_camaras', 'clue_guantes', 'clue_seguro'],
+  case_tupper: ['clue_micro', 'clue_migas', 'clue_corbata'],
+  case_loro: ['clue_audio', 'clue_pipas', 'clue_caja'],
+  case_muelle: ['clue_tarjeta', 'clue_tenazas', 'clue_poliza'],
+  case_karaoke: ['clue_cable', 'clue_decibelios', 'clue_playlist']
+};
+
+function getLinkedClue(caseFile, turn) {
+  const clues = caseFile?.clues || [];
+  if (!clues.length) return null;
+  const preferredOrder = PRESET_CLUE_ORDER[caseFile.id];
+  const preferredId = preferredOrder?.[(turn - 1) % preferredOrder.length];
+  return clues.find((clue) => clue.id === preferredId) || clues[(turn - 1) % clues.length];
+}
+
 function createLog(turn, text, type = 'info') {
   return {
     id: `log_${Date.now()}_${logCounter++}`,
@@ -22,7 +38,7 @@ function createLog(turn, text, type = 'info') {
 function buildClueState(caseFile) {
   const clueState = {};
   for (const clue of caseFile.clues || []) {
-    clueState[clue.id] = { revealed: false, investigatedBy: null };
+    clueState[clue.id] = { revealed: false, investigatedBy: null, revealedTurn: null };
   }
   return clueState;
 }
@@ -30,7 +46,79 @@ function buildClueState(caseFile) {
 function getSceneForTurn(caseFile, turn) {
   const scenes = caseFile?.scenes || [];
   if (scenes.length === 0) return null;
-  return scenes[(turn - 1) % scenes.length];
+  const clues = caseFile.clues || [];
+  const linkedClue = getLinkedClue(caseFile, turn);
+  const linkClue = (scene) => ({
+    ...scene,
+    clueId: linkedClue?.id || null
+  });
+  if (turn <= scenes.length) return linkClue(scenes[turn - 1]);
+
+  const followUpIndex = turn - scenes.length - 1;
+  const clue = linkedClue;
+  const clueTitle = clue?.title || 'el indicio principal';
+  const clueHint = clue?.hint || 'la evidencia recogida';
+  const accused = caseFile.accused || 'la persona acusada';
+  const victim = caseFile.victim || 'la parte demandante';
+  const summary = caseFile.summary || 'los hechos del caso';
+  const openingWitness = scenes[0]?.witness || 'el testigo principal';
+
+  const followUps = [
+    {
+      witness: 'Perito complementario',
+      avatar: '🔎',
+      statement: `«Volvemos sobre “${clueTitle}”: ${clueHint} ¿Qué demuestra realmente sobre ${accused}?»`,
+      prosecutionActions: [
+        { id: 'f1p1', label: 'Conectar el hallazgo', detail: `Relaciona “${clueTitle}” con la versión de ${victim}.`, impact: 2, type: 'evidence' },
+        { id: 'f1p2', label: 'Reforzar la cronología', detail: 'Insiste en que la secuencia de los hechos señala al acusado.', impact: 1, type: 'argument' }
+      ],
+      defenseActions: [
+        { id: 'f1d1', label: 'Cuestionar el indicio', detail: `Pide demostrar que “${clueTitle}” identifica a ${accused}.`, impact: 2, type: 'contradiction' },
+        { id: 'f1d2', label: 'Objeción: inferencia apresurada', detail: 'Una coincidencia por sí sola no prueba quién cometió el hecho.', impact: 1, type: 'objection' }
+      ]
+    },
+    {
+      witness: 'Testigo de contexto',
+      avatar: '🗣️',
+      statement: `«Sobre ${summary} todavía hay detalles que no encajan del todo.»`,
+      prosecutionActions: [
+        { id: 'f2p1', label: 'Aclarar el contexto', detail: `Explica cómo encaja “${clueTitle}” en el caso.`, impact: 2, type: 'argument' },
+        { id: 'f2p2', label: 'Pedir que conste la prueba', detail: 'Vuelve a poner el hallazgo central ante el jurado.', impact: 1, type: 'evidence' }
+      ],
+      defenseActions: [
+        { id: 'f2d1', label: 'Señalar una alternativa', detail: 'Presenta otra explicación compatible con los hechos.', impact: 2, type: 'contradiction' },
+        { id: 'f2d2', label: 'Objeción: falta contexto', detail: 'El testimonio omite información necesaria para concluir.', impact: 1, type: 'objection' }
+      ]
+    },
+    {
+      witness: `Contrainterrogatorio de ${openingWitness}`,
+      avatar: '⚡',
+      statement: '«Al revisar mi declaración, hay un detalle que quiero precisar ante el tribunal.»',
+      prosecutionActions: [
+        { id: 'f3p1', label: 'Aclarar la declaración', detail: `Reafirma el testimonio sobre ${accused}.`, impact: 2, type: 'evidence' },
+        { id: 'f3p2', label: 'Presionar por una respuesta', detail: 'Exige una explicación concreta de la contradicción.', impact: 1, type: 'argument' }
+      ],
+      defenseActions: [
+        { id: 'f3d1', label: 'Exhibir la contradicción', detail: 'Compara la declaración con el resto del expediente.', impact: 2, type: 'contradiction' },
+        { id: 'f3d2', label: 'Objeción: pregunta capciosa', detail: 'Impide que una pregunta sugiera la respuesta.', impact: 1, type: 'objection' }
+      ]
+    },
+    {
+      witness: 'Alegatos finales',
+      avatar: '⚖️',
+      statement: `«La vista oral llega a su fin. El tribunal debe decidir qué versión explica mejor: ${summary}»`,
+      prosecutionActions: [
+        { id: 'f4p1', label: 'Pedir veredicto de culpabilidad', detail: `La acusación sostiene que ${accused} es responsable.`, impact: 2, type: 'argument' },
+        { id: 'f4p2', label: 'Sintetizar los indicios', detail: 'Resume cómo las pruebas sostienen la acusación.', impact: 2, type: 'evidence' }
+      ],
+      defenseActions: [
+        { id: 'f4d1', label: 'Invocar duda razonable', detail: `La evidencia no descarta otra explicación para ${accused}.`, impact: 2, type: 'contradiction' },
+        { id: 'f4d2', label: 'Pedir absolución', detail: `Solicita un veredicto favorable a ${accused}.`, impact: 1, type: 'argument' }
+      ]
+    }
+  ];
+
+  return followUps[followUpIndex] ? linkClue(followUps[followUpIndex]) : null;
 }
 
 export function createInitialGameState(customCase = null) {
@@ -44,6 +132,7 @@ export function createInitialGameState(customCase = null) {
     currentScene: getSceneForTurn(caseFile, 1),
     juryVote: null,
     judgeUsedTieBreak: false,
+    judgeInvestigatedThisTurn: false,
     bots: {
       prosecution: false,
       defense: false,
@@ -94,6 +183,7 @@ export function runPreparationPhase(state) {
   state.currentScene = getSceneForTurn(state.caseFile, state.turn);
   state.juryVote = null;
   state.judgeUsedTieBreak = false;
+  state.judgeInvestigatedThisTurn = false;
 
   for (const role of [ROLES.PROSECUTION, ROLES.DEFENSE]) {
     state.players[role].selectedActionId = null;
@@ -134,17 +224,23 @@ export function investigateClue(state, role, clueId) {
       return { error: 'Solo puedes investigar 1 pista por turno.' };
     }
     player.investigatedThisTurn = true;
-  } else if (role !== ROLES.JUDGE) {
+  } else if (role === ROLES.JUDGE) {
+    if (state.judgeInvestigatedThisTurn) {
+      return { error: 'El Juez solo puede ordenar 1 peritaje por turno.' };
+    }
+    state.judgeInvestigatedThisTurn = true;
+  } else {
     return { error: 'Tu rol no puede investigar directamente.' };
   }
 
   status.revealed = true;
   status.investigatedBy = role;
+  status.revealedTurn = state.turn;
 
   state.logs.push(
     createLog(
       state.turn,
-      `[Cluedo] ${ROLE_LABELS[role]} investigó "${clue.title}": ${clue.secret} (Favorece a ${ROLE_LABELS[clue.favoredRole]}).`,
+      `Se incorpora al expediente «${clue.title}»: ${clue.secret} Favorece a ${ROLE_LABELS[clue.favoredRole]}.`,
       'resolution'
     )
   );
@@ -210,11 +306,10 @@ export function resolveTurn(state) {
     prosScore = Math.max(0, prosScore - 1);
   }
 
-  const revealedClues = (state.caseFile?.clues || []).filter(
-    (c) => state.clueState[c.id]?.revealed
-  );
-  const prosClueBonus = revealedClues.filter((c) => c.favoredRole === ROLES.PROSECUTION).length > 0 ? 1 : 0;
-  const defClueBonus = revealedClues.filter((c) => c.favoredRole === ROLES.DEFENSE).length > 0 ? 1 : 0;
+  const linkedClue = (state.caseFile?.clues || []).find((clue) => clue.id === scene?.clueId);
+  const linkedClueRevealed = Boolean(linkedClue && state.clueState[linkedClue.id]?.revealed);
+  const prosClueBonus = linkedClueRevealed && linkedClue.favoredRole === ROLES.PROSECUTION ? 1 : 0;
+  const defClueBonus = linkedClueRevealed && linkedClue.favoredRole === ROLES.DEFENSE ? 1 : 0;
 
   prosScore += prosClueBonus;
   defScore += defClueBonus;
@@ -239,6 +334,9 @@ export function resolveTurn(state) {
     defenseAction: defAction || null,
     prosScore,
     defScore,
+    prosClueBonus,
+    defClueBonus,
+    linkedClue: linkedClue ? { id: linkedClue.id, title: linkedClue.title, favoredRole: linkedClue.favoredRole, revealed: linkedClueRevealed } : null,
     winner,
     scaleDelta,
     prevScale,
@@ -257,18 +355,13 @@ export function resolveTurn(state) {
   }
 
   if (winner === 'tie') {
-    state.logs.push(createLog(state.turn, 'Empate en el estrado: el jurado no cambia de opinión.', 'resolution'));
+    state.logs.push(createLog(state.turn, 'Empate en el estrado: el juez puede desempatar y el jurado aún debe votar.', 'resolution'));
   } else {
     state.logs.push(
-      createLog(
-        state.turn,
-        `Convence ${ROLE_LABELS[winner]} (${prosScore} vs ${defScore}). Balanza: ${state.juryScale > 0 ? `+${state.juryScale}` : state.juryScale}.`,
-        'resolution'
-      )
+      createLog(state.turn, `Convence ${ROLE_LABELS[winner]}. La balanza se inclina a su favor.`, 'resolution')
     );
   }
 
-  checkScaleVictory(state);
   return state;
 }
 
@@ -276,14 +369,14 @@ function checkScaleVictory(state) {
   if (state.juryScale >= SCALE_MAX) {
     state.phase = PHASES.GAME_OVER;
     state.winner = ROLES.PROSECUTION;
-    state.winReason = 'El Jurado alcanzó +5: Veredicto de CULPABLE.';
+    state.winReason = 'La balanza llegó al extremo CULPABLE.';
     state.logs.push(createLog(state.turn, state.winReason, 'victory'));
     return true;
   }
   if (state.juryScale <= SCALE_MIN) {
     state.phase = PHASES.GAME_OVER;
     state.winner = ROLES.DEFENSE;
-    state.winReason = 'El Jurado alcanzó -5: Veredicto de INOCENTE.';
+    state.winReason = 'La balanza llegó al extremo INOCENTE.';
     state.logs.push(createLog(state.turn, state.winReason, 'victory'));
     return true;
   }
@@ -306,11 +399,9 @@ export function castJuryVote(state, vote) {
     state.juryScale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, state.juryScale + vote));
   }
 
-  const voteText =
-    vote === 1 ? 'Culpable (+1)' : vote === -1 ? 'Inocente (-1)' : 'Neutral (0)';
+  const voteText = vote === 1 ? 'Culpable' : vote === -1 ? 'Inocente' : 'Neutral';
   state.logs.push(createLog(state.turn, `El Jurado vota: ${voteText}.`, 'resolution'));
 
-  checkScaleVictory(state);
   return { ok: true };
 }
 
@@ -336,12 +427,11 @@ export function judgeBreakTie(state, favoredRole) {
   state.logs.push(
     createLog(
       state.turn,
-      `El Juez desempata a favor de ${ROLE_LABELS[favoredRole]} (${delta > 0 ? '+1' : '-1'}).`,
+      `El Juez desempata a favor de ${ROLE_LABELS[favoredRole]}.`,
       'resolution'
     )
   );
 
-  checkScaleVictory(state);
   return { ok: true };
 }
 
@@ -350,17 +440,23 @@ export function advanceToNextTurn(state) {
     return { error: 'No se puede avanzar de turno en esta fase.' };
   }
 
+  if (state.juryVote === null && !state.bots.jury) {
+    return { error: 'El jurado debe votar antes de continuar.' };
+  }
+
+  if (checkScaleVictory(state)) return { ok: true };
+
   if (state.turn >= MAX_TURNS) {
     state.phase = PHASES.GAME_OVER;
     if (state.juryScale > 0) {
       state.winner = ROLES.PROSECUTION;
-      state.winReason = `Fin del Juicio (Turno ${MAX_TURNS}): El Jurado se inclina hacia CULPABLE (+${state.juryScale}).`;
+      state.winReason = `Fin del juicio: la balanza se inclina hacia CULPABLE.`;
     } else if (state.juryScale < 0) {
       state.winner = ROLES.DEFENSE;
-      state.winReason = `Fin del Juicio (Turno ${MAX_TURNS}): El Jurado se inclina hacia INOCENTE (${state.juryScale}).`;
+      state.winReason = `Fin del juicio: la balanza se inclina hacia INOCENTE.`;
     } else {
       state.winner = 'draw';
-      state.winReason = `Fin del Juicio (Turno ${MAX_TURNS}): Empate absoluto (0).`;
+      state.winReason = `Fin del juicio: la balanza termina en equilibrio.`;
     }
     state.logs.push(createLog(state.turn, state.winReason, 'victory'));
     return { ok: true };
@@ -429,7 +525,8 @@ export function sanitizeStateForRole(state, viewerRole) {
       hint: c.hint,
       revealed,
       secret: revealed ? c.secret : null,
-      favoredRole: revealed ? c.favoredRole : null
+      favoredRole: revealed ? c.favoredRole : null,
+      activeThisTurn: state.currentScene?.clueId === c.id && revealed
     };
   });
 
@@ -445,6 +542,7 @@ export function sanitizeStateForRole(state, viewerRole) {
     clueState: state.clueState,
     juryVote: state.juryVote,
     judgeUsedTieBreak: state.judgeUsedTieBreak,
+    judgeInvestigatedThisTurn: state.judgeInvestigatedThisTurn,
     bots: state.bots,
     players: {
       prosecution: {

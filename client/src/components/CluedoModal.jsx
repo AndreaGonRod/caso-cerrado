@@ -14,7 +14,7 @@ export function CluedoModal({ clue, investigatorRole, onClose }) {
           </div>
           <div>
             <span className="text-xs font-mono-code uppercase tracking-widest text-amber-300">
-              Pista Cluedo Descubierta
+              Hallazgo incorporado al expediente
             </span>
             <h3 className="font-serif-court text-lg font-bold text-amber-50">
               {clue.title}
@@ -35,7 +35,7 @@ export function CluedoModal({ clue, investigatorRole, onClose }) {
           <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center gap-2.5 text-emerald-200 text-sm font-semibold">
             <Sparkles className="w-5 h-5 text-emerald-400 shrink-0" />
             <span>
-              Esta prueba favorece a {ROLE_LABELS[clue.favoredRole]} (+1 Fuerza en los siguientes testimonios).
+              El jurado la tendrá en cuenta cuando vuelva al estrado un testimonio relacionado con este hallazgo.
             </span>
           </div>
 

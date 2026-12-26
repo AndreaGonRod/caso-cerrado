@@ -7,11 +7,21 @@ export function CluedoBoard({ caseFile, phase, myRole, investigatedThisTurn, con
 
   const canInvestigateRole =
     myRole === ROLES.PROSECUTION || myRole === ROLES.DEFENSE || myRole === ROLES.JUDGE;
-  const isFreeForJudge = myRole === ROLES.JUDGE;
+  const isFreeForJudge = myRole === ROLES.JUDGE && !investigatedThisTurn;
   const canActNow =
     phase === PHASES.DISPUTE &&
     canInvestigateRole &&
     (isFreeForJudge || (!confirmed && !investigatedThisTurn));
+  const parties = [
+    { name: caseFile.victim, role: 'Parte afectada', tone: 'text-rose-200 border-rose-500/30 bg-rose-950/25' },
+    { name: caseFile.accused, role: 'Acusado', tone: 'text-sky-200 border-sky-500/30 bg-sky-950/25' }
+  ].filter((person) => person.name);
+  const witnessNames = [...new Set((caseFile.scenes || []).map((scene) => scene.witness).filter(Boolean))]
+    .filter((name) => !parties.some((person) => {
+      const witness = name.toLocaleLowerCase();
+      const party = person.name.toLocaleLowerCase();
+      return witness === party || witness.includes(party) || party.includes(witness);
+    }));
 
   return (
     <section className="flex flex-col gap-3">
@@ -25,6 +35,21 @@ export function CluedoBoard({ caseFile, phase, myRole, investigatedThisTurn, con
           <span className="text-rose-300 font-semibold">⚖️ Víctima: {caseFile.victim}</span>
           <span className="text-sky-300 font-semibold">🛡️ Acusado: {caseFile.accused}</span>
         </div>
+        <div className="mt-3 rounded-xl border border-stone-700/70 bg-black/25 p-3">
+          <div className="mb-2 text-[10px] uppercase tracking-[0.16em] font-bold text-amber-300">Personas implicadas</div>
+          <div className="flex flex-wrap gap-2">
+            {parties.map((person) => (
+              <span key={person.role} className={`rounded-lg border px-2.5 py-1 text-[11px] ${person.tone}`}>
+                <strong>{person.role}:</strong> {person.name}
+              </span>
+            ))}
+            {witnessNames.map((name) => (
+              <span key={name} className="rounded-lg border border-amber-500/25 bg-amber-950/20 px-2.5 py-1 text-[11px] text-amber-100">
+                <strong>Testigo:</strong> {name}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="space-y-2.5">
@@ -32,7 +57,9 @@ export function CluedoBoard({ caseFile, phase, myRole, investigatedThisTurn, con
           <div
             key={clue.id}
             className={`rounded-xl border p-3 transition flex items-center justify-between gap-3 ${
-              clue.revealed
+              clue.activeThisTurn
+                ? 'bg-amber-950/35 border-amber-400/60 ring-1 ring-amber-400/30'
+                : clue.revealed
                 ? 'bg-emerald-950/30 border-emerald-500/50'
                 : 'bg-black/35 border-stone-700/70'
             }`}
@@ -41,7 +68,10 @@ export function CluedoBoard({ caseFile, phase, myRole, investigatedThisTurn, con
               <div className="text-sm font-bold text-stone-100">{clue.title}</div>
               {clue.revealed ? (
                 <div className="text-xs text-emerald-300 font-medium mt-1">
-                  «{clue.secret}» — Favorece a <strong>{ROLE_LABELS[clue.favoredRole]}</strong> (+1)
+                  «{clue.secret}» — Favorece a <strong>{ROLE_LABELS[clue.favoredRole]}</strong>{' '}
+                  {clue.activeThisTurn
+                    ? <span className="font-bold text-amber-200">· el jurado la valorará en esta resolución</span>
+                    : <span className="text-stone-400">· el jurado la valorará cuando vuelva este tema</span>}
                 </div>
               ) : (
                 <div className="text-xs text-stone-400 mt-0.5">{clue.hint}</div>
@@ -49,7 +79,7 @@ export function CluedoBoard({ caseFile, phase, myRole, investigatedThisTurn, con
             </div>
 
             {clue.revealed ? (
-              <Eye className="w-5 h-5 text-emerald-400 shrink-0" />
+              <Eye className={`w-5 h-5 shrink-0 ${clue.activeThisTurn ? 'text-amber-300' : 'text-emerald-400'}`} />
             ) : (
               <button
                 type="button"

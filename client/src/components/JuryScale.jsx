@@ -8,13 +8,13 @@ export function JuryScale({ juryScale, turn, phase }) {
   }
 
   return (
-    <div className="bg-[#131824]/95 border border-amber-500/30 rounded-2xl px-4 py-2.5 shadow-lg shrink-0 flex flex-col gap-2">
+    <div className="courtroom-panel bg-[#131824]/95 border border-amber-500/30 rounded-2xl px-4 py-2.5 shadow-lg shrink-0 flex flex-col gap-2">
       <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
-        <span className="text-sky-400">🛡️ INOCENTE (-5)</span>
+        <span className="text-sky-400">🛡️ INOCENTE</span>
         <span className="px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 font-mono-code">
           TURNO {turn} / {MAX_TURNS} · {phase === PHASES.RESOLUTION ? 'RESULTADO' : 'EN JUEGO'}
         </span>
-        <span className="text-rose-400">CULPABLE (+5) ⚖️</span>
+        <span className="text-rose-400">CULPABLE ⚖️</span>
       </div>
 
       <div className="grid grid-cols-11 gap-1.5">
@@ -29,9 +29,10 @@ export function JuryScale({ juryScale, turn, phase }) {
           return (
             <div
               key={val}
-              className={`h-7 rounded-lg border flex items-center justify-center font-mono-code text-xs font-black transition-all ${cls}`}
+              aria-label={isCurrent ? `Balanza inclinada hacia ${val > 0 ? 'culpable' : val < 0 ? 'inocente' : 'equilibrio'}` : undefined}
+              className={`h-7 rounded-lg border flex items-center justify-center text-xs font-black transition-all ${cls}`}
             >
-              {val > 0 ? `+${val}` : val}
+              {isCurrent ? '◆' : '·'}
             </div>
           );
         })}

@@ -3,6 +3,12 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --court-wood: #201510;
+    --court-wood-light: #34231a;
+    --court-brass: #c4a15a;
+    --court-cream: #efe4cf;
+    --court-wine: #622735;
+    --court-navy: #233447;
   }
 
   @media (min-width: 1600px) {
@@ -12,17 +18,17 @@
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: radial-gradient(circle at top, #171c28 0%, #0b0d12 70%);
+    font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, #34241a 0%, #171311 42%, #0e1113 100%);
     min-height: 100vh;
   }
 
   h1, h2, h3, .font-serif-court {
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: 'Libre Baskerville', Georgia, serif;
   }
 
   .font-mono-code {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
   }
 }
 
@@ -108,16 +114,75 @@
 }
 
 .courtroom-bg {
-  background-color: #0b0d12;
+  background-color: #100d0b;
   background-image:
-    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(201, 162, 77, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 38% at 50% 0%, rgba(201, 162, 77, 0.19) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(42, 27, 20, 0.7) 0%, rgba(13, 17, 18, 0.94) 56%, #101112 100%),
     repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 1px,
+      0deg,
+      rgba(225, 190, 130, 0.018) 0px,
+      rgba(225, 190, 130, 0.018) 1px,
       transparent 1px,
-      transparent 96px
+      transparent 86px
     );
+}
+
+.courtroom-header {
+  background: linear-gradient(100deg, #2d1b14 0%, #1b1716 56%, #151719 100%) !important;
+  border-bottom-color: rgba(196, 161, 90, 0.48) !important;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 230, 180, 0.06);
+}
+
+.courtroom-hero {
+  background: linear-gradient(110deg, #43271b 0%, #2b1d17 48%, #192022 100%) !important;
+  border-bottom-color: rgba(196, 161, 90, 0.42) !important;
+}
+
+.courtroom-lobby-card {
+  background: linear-gradient(145deg, rgba(47, 34, 26, 0.94), rgba(24, 27, 28, 0.98)) !important;
+  border-color: rgba(196, 161, 90, 0.28) !important;
+}
+
+.courtroom-panel {
+  background: linear-gradient(145deg, rgba(42, 29, 22, 0.96), rgba(20, 22, 23, 0.98)) !important;
+  border-color: rgba(196, 161, 90, 0.35) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25), inset 0 1px rgba(255, 238, 204, 0.035);
+}
+
+.courtroom-stage {
+  background-color: #181715 !important;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 5%, rgba(155, 94, 52, 0.18), transparent 78%),
+    repeating-linear-gradient(90deg, rgba(227, 188, 126, 0.018) 0, rgba(227, 188, 126, 0.018) 1px, transparent 1px, transparent 118px),
+    linear-gradient(180deg, rgba(48, 30, 22, 0.96) 0%, rgba(24, 27, 27, 0.98) 50%, rgba(14, 19, 20, 0.98) 100%) !important;
+  border-color: rgba(154, 104, 60, 0.62) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 226, 180, 0.06);
+}
+
+.courtroom-case {
+  background: linear-gradient(110deg, rgba(53, 38, 29, 0.8), rgba(28, 27, 25, 0.9)) !important;
+  border-color: rgba(196, 161, 90, 0.28) !important;
+}
+
+.courtroom-evidence {
+  background: linear-gradient(120deg, rgba(63, 47, 31, 0.88), rgba(38, 34, 28, 0.94)) !important;
+  border-color: rgba(204, 170, 101, 0.56) !important;
+  box-shadow: inset 3px 0 rgba(207, 171, 98, 0.72), 0 5px 14px rgba(0, 0, 0, 0.18);
+}
+
+.courtroom-action {
+  background: linear-gradient(145deg, rgba(35, 29, 25, 0.97), rgba(24, 27, 29, 0.98)) !important;
+  border-color: rgba(196, 161, 90, 0.34) !important;
+}
+
+.courtroom-action:hover:not(:disabled) {
+  background: linear-gradient(145deg, rgba(65, 43, 30, 0.98), rgba(34, 38, 39, 0.98)) !important;
+  border-color: rgba(223, 190, 119, 0.75) !important;
+}
+
+.courtroom-action[aria-pressed='true'] {
+  background: linear-gradient(145deg, rgba(48, 69, 53, 0.94), rgba(25, 39, 34, 0.98)) !important;
+  border-color: rgba(146, 184, 132, 0.72) !important;
 }
 
 .court-scrollbar::-webkit-scrollbar {

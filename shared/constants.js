@@ -13,15 +13,15 @@ export const ALL_ROLES = [
 ];
 
 export const ROLE_LABELS = {
-  prosecution: 'Defensa de la Víctima',
-  defense: 'Defensa del Acusado',
+  prosecution: 'Acusación',
+  defense: 'Defensa',
   jury: 'Jurado',
   judge: 'Juez'
 };
 
 export const ROLE_DESCRIPTIONS = {
-  prosecution: 'Acusación: presenta pruebas y testigos para lograr la condena (+5).',
-  defense: 'Defensa: demuestra la duda razonable y coartadas para absolver (-5).',
+  prosecution: 'Acusación: presenta pruebas y argumentos para lograr el veredicto culpable.',
+  defense: 'Defensa: demuestra la duda razonable y busca un veredicto inocente.',
   jury: 'Jurado: analiza las pruebas reveladas y vota la inclinación del veredicto.',
   judge: 'Juez: modera el tribunal, resuelve empates y dirige el avance de cada fase.'
 };

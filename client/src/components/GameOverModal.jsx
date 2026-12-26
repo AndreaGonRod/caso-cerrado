@@ -1,17 +1,31 @@
 import React from 'react';
 import { Award, RotateCcw, LogOut } from 'lucide-react';
-import { ROLE_LABELS } from '../../../shared/constants.js';
+import { ROLES } from '../../../shared/constants.js';
 
-export function GameOverModal({ winner, winReason, juryScale, myRole, onRematch, onLeave }) {
+export function GameOverModal({ winner, winReason, juryScale, lastResolution, juryVote, myRole, onRematch, onLeave }) {
   const isDraw = winner === 'draw';
   const iWon = winner === myRole;
+  const isAdjudicator = myRole === ROLES.JURY || myRole === ROLES.JUDGE;
 
   let title = 'Empate Técnico';
   let accent = 'text-amber-300';
   if (!isDraw) {
-    title = `Victoria de la ${ROLE_LABELS[winner]}`;
-    accent = iWon ? 'text-emerald-400' : 'text-rose-400';
+    title = isAdjudicator
+      ? `Veredicto: ${winner === ROLES.PROSECUTION ? 'culpable' : 'inocente'}`
+      : `Victoria de la ${winner === ROLES.PROSECUTION ? 'acusación' : 'defensa'}`;
+    accent = iWon || isAdjudicator ? 'text-emerald-400' : 'text-rose-400';
   }
+
+  const juryVoteText = juryVote === null || juryVote === undefined
+    ? 'Sin voto registrado'
+    : juryVote > 0
+      ? 'Culpable'
+      : juryVote < 0
+        ? 'Inocente'
+        : 'Neutral';
+
+  const describeArgument = (score) =>
+    score >= 3 ? 'Muy convincente' : score >= 2 ? 'Convincente' : score === 1 ? 'Moderado' : 'Sin efecto';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -37,11 +51,31 @@ export function GameOverModal({ winner, winReason, juryScale, myRole, onRematch,
           <p className="mt-2 text-sm text-stone-300">{winReason}</p>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-4">
+          {lastResolution && (
+            <div className="rounded-xl bg-black/35 border border-stone-800 p-4 text-left">
+              <div className="text-[10px] uppercase tracking-[0.16em] font-bold text-amber-300 mb-2">Último asalto · {lastResolution.witness}</div>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="min-w-0">
+                  <div className="text-rose-300 font-bold mb-1">Acusación · {describeArgument(lastResolution.prosScore)}</div>
+                  <div className="text-stone-200 leading-snug">{lastResolution.prosecutionAction?.label || 'Sin alegato'}</div>
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sky-300 font-bold mb-1">Defensa · {describeArgument(lastResolution.defScore)}</div>
+                  <div className="text-stone-200 leading-snug">{lastResolution.defenseAction?.label || 'Sin alegato'}</div>
+                </div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+                <span className="text-stone-400">Voto del jurado</span>
+                <span className="font-bold text-amber-100">{juryVoteText}</span>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-black/35 border border-stone-800 text-sm">
-            <span className="text-stone-400">Marcador Final del Jurado</span>
-            <span className="font-mono-code font-bold text-lg text-amber-300">
-              {juryScale > 0 ? `+${juryScale}` : juryScale}
+            <span className="text-stone-400">Inclinación final de la balanza</span>
+            <span className="font-bold text-lg text-amber-300">
+              {juryScale > 0 ? 'Culpable' : juryScale < 0 ? 'Inocente' : 'Equilibrada'}
             </span>
           </div>
 

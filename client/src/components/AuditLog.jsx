@@ -20,7 +20,7 @@ export function AuditLog({ logs }) {
       <div className="px-4 py-3 border-b border-stone-800 flex items-center gap-2">
         <ScrollText className="w-4 h-4 text-amber-400" />
         <h3 className="font-serif-court text-sm font-bold text-amber-100 tracking-wide">
-          Registro de Auditoría
+          Actas del juicio
         </h3>
       </div>
 

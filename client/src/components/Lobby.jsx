@@ -25,6 +25,8 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
   const [customVictim, setCustomVictim] = useState('');
   const [customAccused, setCustomAccused] = useState('');
   const [customSummary, setCustomSummary] = useState('');
+  const [customProsecutionClue, setCustomProsecutionClue] = useState('');
+  const [customDefenseClue, setCustomDefenseClue] = useState('');
   const [showRules, setShowRules] = useState(false);
 
   const buildChosenCase = () => {
@@ -33,7 +35,9 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
         title: customTitle,
         victim: customVictim,
         accused: customAccused,
-        summary: customSummary
+        summary: customSummary,
+        prosecutionClue: customProsecutionClue,
+        defenseClue: customDefenseClue
       });
     }
     return PRESET_CASES.find((c) => c.id === selectedCaseId) || PRESET_CASES[0];
@@ -46,8 +50,8 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 sm:p-10 courtroom-bg">
-      <div className="w-full max-w-6xl bg-[#131722]/95 border border-amber-500/30 rounded-3xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md">
-        <div className="bg-gradient-to-r from-[#2b140e] via-[#1c1411] to-[#0f172a] px-8 py-8 border-b border-amber-500/20 text-center">
+      <div className="courtroom-panel w-full max-w-6xl bg-[#131722]/95 border border-amber-500/30 rounded-3xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md">
+        <div className="courtroom-hero bg-gradient-to-r from-[#2b140e] via-[#1c1411] to-[#0f172a] px-8 py-8 border-b border-amber-500/20 text-center">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-500/10 border border-amber-400/40 mb-4">
             <Scale className="w-7 h-7 text-amber-400" />
           </div>
@@ -55,7 +59,7 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
             Caso Cerrado
           </h1>
           <p className="mt-3 text-sm sm:text-base text-stone-300 max-w-2xl mx-auto leading-relaxed">
-            Tribunal táctico estilo Cluedo para hasta 4 jugadores o con Bots: Defensa de la Víctima, Defensa del Acusado, Jurado y Juez.
+            Juicio narrativo para hasta 4 jugadores o con bots: Acusación, Defensa, Jurado y Juez. Investiga el expediente, cruza testimonios y decide el veredicto.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -92,7 +96,7 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#181d2a] border border-stone-700/70 space-y-4">
+            <div className="courtroom-lobby-card p-5 sm:p-6 rounded-2xl bg-[#181d2a] border border-stone-700/70 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif-court text-base sm:text-lg font-bold text-amber-200 flex items-center gap-2">
                   <FilePlus2 className="w-5 h-5 text-amber-400" />
@@ -152,9 +156,28 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
                     rows={3}
                     value={customSummary}
                     onChange={(e) => setCustomSummary(e.target.value)}
-                    placeholder="Breve resumen de los hechos..."
+                    placeholder="¿Qué ocurrió? (ej. Desapareció el trofeo durante la gala)"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-stone-600 text-stone-100 resize-none"
                   />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <textarea
+                      rows={2}
+                      maxLength={180}
+                      value={customProsecutionClue}
+                      onChange={(e) => setCustomProsecutionClue(e.target.value)}
+                      placeholder="Prueba a favor de la acusación"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-rose-500/30 text-stone-100 resize-none placeholder:text-rose-200/50"
+                    />
+                    <textarea
+                      rows={2}
+                      maxLength={180}
+                      value={customDefenseClue}
+                      onChange={(e) => setCustomDefenseClue(e.target.value)}
+                      placeholder="Detalle que siembra duda"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-sky-500/30 text-stone-100 resize-none placeholder:text-sky-200/50"
+                    />
+                  </div>
+                  <p className="text-[11px] text-stone-500">Cada hallazgo se vincula a testimonios concretos; al descubrirlo, el jurado lo tendrá en cuenta cuando ese tema vuelva al estrado.</p>
                 </div>
               ) : (
                 <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1.5 court-scrollbar">
@@ -190,7 +213,7 @@ export function Lobby({ connected, error, onCreateRoom, onJoinRoom, onStartSandb
               )}
             </div>
 
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#181d2a] border border-stone-700/70 space-y-4">
+            <div className="courtroom-lobby-card p-5 sm:p-6 rounded-2xl bg-[#181d2a] border border-stone-700/70 space-y-4">
               <h2 className="font-serif-court text-base sm:text-lg font-bold text-amber-200">
                 2. Elige tu Rol en el Tribunal
               </h2>

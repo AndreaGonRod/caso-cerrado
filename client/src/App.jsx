@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   Sparkles,
   MessageSquare,
+  ChevronDown,
   X
 } from 'lucide-react';
 import { ALL_ROLES, PHASES, ROLES, ROLE_LABELS } from '../../shared/constants.js';
@@ -54,8 +55,7 @@ export default function App() {
     sendJudgeBreakTie,
     nextTurn,
     rematch,
-    leaveMatch,
-    sendReaction
+    leaveMatch
   } = useGameSession();
 
   const [copiedCode, setCopiedCode] = useState(false);
@@ -63,8 +63,10 @@ export default function App() {
   const [showRules, setShowRules] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
   const [showCluedo, setShowCluedo] = useState(false);
+  const [showCaseDetails, setShowCaseDetails] = useState(false);
   const [gavelLabel, setGavelLabel] = useState(null);
   const [revealedClueId, setRevealedClueId] = useState(null);
+  const [pendingActionId, setPendingActionId] = useState(null);
   const prevPhaseRef = useRef(null);
   const prevRevealedCluesRef = useRef({});
 
@@ -105,6 +107,10 @@ export default function App() {
     }
   }, [activeReaction]);
 
+  useEffect(() => {
+    setPendingActionId(null);
+  }, [gameState?.turn, gameState?.phase, myRole]);
+
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
@@ -137,11 +143,26 @@ export default function App() {
   const unrevealedCount = (gameState.caseFile?.clues || []).filter((c) => !c.revealed).length;
 
   const scene = gameState.currentScene;
+  const caseWitnesses = [...new Set((gameState.caseFile?.scenes || []).map((item) => item.witness).filter(Boolean))];
+  const linkedClue = (gameState.caseFile?.clues || []).find((clue) => clue.id === scene?.clueId);
+  const hasInvestigatedThisTurn = isLawyer
+    ? me.investigatedThisTurn
+    : myRole === ROLES.JUDGE && gameState.judgeInvestigatedThisTurn;
+  const canInvestigateLinkedClue = Boolean(
+    isDispute && linkedClue && !linkedClue.revealed &&
+    (isLawyer ? !me.confirmed && !me.investigatedThisTurn : myRole === ROLES.JUDGE && !hasInvestigatedThisTurn)
+  );
   const myActions = isLawyer
     ? myRole === ROLES.PROSECUTION
       ? scene?.prosecutionActions || []
       : scene?.defenseActions || []
     : [];
+  const pendingAction = myActions.find((action) => action.id === pendingActionId);
+  const activeFlowStep = isResolution || isGameOver
+    ? 4
+    : isDispute
+      ? isLawyer && !me.confirmed && !pendingAction && !hasInvestigatedThisTurn ? 2 : 3
+      : 1;
 
   const handleCopyCode = () => {
     if (!roomStatus?.code) return;
@@ -167,7 +188,7 @@ export default function App() {
         </div>
       )}
 
-      <header className="bg-[#111520]/95 border-b border-amber-500/25 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <header className="courtroom-header bg-[#111520]/95 border-b border-amber-500/25 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-3">
           <Scale className="w-5 h-5 text-amber-400" />
           <span className="font-serif-court font-bold text-base text-amber-100">
@@ -212,7 +233,7 @@ export default function App() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
-              <span>Pistas Cluedo ({unrevealedCount})</span>
+              <span>Expediente · {unrevealedCount} sin investigar</span>
             </button>
           )}
 
@@ -306,6 +327,33 @@ export default function App() {
             phase={gameState.phase}
           />
 
+          <div className="courtroom-panel flex items-center justify-between gap-1 rounded-xl border border-stone-700/70 bg-[#10141e]/90 px-2 py-1.5">
+            {['Testimonio', 'Pista opcional', 'Alegatos', 'Veredicto'].map((step, index) => {
+              const stepNumber = index + 1;
+              const complete = stepNumber < activeFlowStep;
+              const active = stepNumber === activeFlowStep;
+              return (
+                <React.Fragment key={step}>
+                  <div
+                    className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-1.5 py-1 text-[9px] sm:text-[11px] font-semibold ${
+                    active
+                      ? 'bg-amber-500/20 text-amber-100 border border-amber-400/40'
+                      : complete
+                        ? 'text-emerald-300 bg-emerald-950/20'
+                        : 'text-stone-500'
+                  }`}
+                  >
+                    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] ${complete ? 'bg-emerald-400 text-stone-950' : active ? 'bg-amber-400 text-stone-950' : 'bg-stone-800 text-stone-400'}`}>
+                      {complete ? '✓' : stepNumber}
+                    </span>
+                    <span className="truncate">{step}</span>
+                  </div>
+                  {index < 3 && <span className="text-[10px] text-stone-600">›</span>}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
           {(myRole === ROLES.JURY || myRole === ROLES.JUDGE) && (
             <JudgeJuryPanel
               myRole={myRole}
@@ -319,7 +367,30 @@ export default function App() {
             />
           )}
 
-          <div className="flex-1 min-h-0 rounded-3xl border-2 border-[#542b1e] bg-gradient-to-b from-[#24130d]/90 via-[#121726]/95 to-[#0b101b]/95 p-5 shadow-2xl flex flex-col justify-between gap-4 overflow-y-auto">
+          <div className="courtroom-stage flex-1 min-h-0 rounded-3xl border-2 border-[#542b1e] bg-gradient-to-b from-[#24130d]/90 via-[#121726]/95 to-[#0b101b]/95 p-5 shadow-2xl flex flex-col justify-between gap-4 overflow-y-auto">
+            <div className="courtroom-case w-full max-w-3xl mx-auto rounded-xl border border-stone-700/70 bg-black/25 px-3 py-2.5 text-left">
+              <button
+                type="button"
+                aria-expanded={showCaseDetails}
+                onClick={() => setShowCaseDetails((open) => !open)}
+                className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-amber-400">{gameState.caseFile.title}</div>
+                  <p className="mt-0.5 truncate text-xs text-stone-200">{gameState.caseFile.summary}</p>
+                </div>
+                <ChevronDown className={`h-4 w-4 shrink-0 text-stone-400 transition-transform ${showCaseDetails ? 'rotate-180' : ''}`} />
+              </button>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px]">
+                <span className="text-rose-200"><strong>Parte afectada:</strong> {gameState.caseFile.victim}</span>
+                <span className="text-sky-200"><strong>Acusado:</strong> {gameState.caseFile.accused}</span>
+              </div>
+              {showCaseDetails && (
+                <div className="mt-2 border-t border-white/10 pt-2 text-[10px] text-stone-300">
+                  <strong className="text-amber-200">Testigos:</strong> {caseWitnesses.join(' · ')}
+                </div>
+              )}
+            </div>
             {scene && (
               <div className="flex flex-col items-center text-center gap-3 my-auto">
                 <div className="w-20 h-20 rounded-full bg-amber-500/15 border-2 border-amber-400/60 flex items-center justify-center text-5xl shadow-xl">
@@ -331,6 +402,34 @@ export default function App() {
                 <blockquote className="max-w-3xl text-lg sm:text-2xl font-serif-court text-amber-50 leading-relaxed">
                   {scene.statement}
                 </blockquote>
+                {linkedClue && (
+                  <div className="courtroom-evidence w-full max-w-2xl mt-1 rounded-2xl border border-amber-400/35 bg-[#0d121c]/85 p-4 text-left shadow-lg">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-amber-400">Pista conectada a este testimonio</div>
+                        <div className="mt-1 font-serif-court text-sm font-bold text-amber-100">{linkedClue.title}</div>
+                      </div>
+                      {linkedClue.revealed ? (
+                        <span className="rounded-full border border-emerald-500/35 bg-emerald-950/45 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-200">Hallazgo confirmado</span>
+                      ) : canInvestigateLinkedClue ? (
+                        <button
+                          type="button"
+                          onClick={() => investigate(linkedClue.id)}
+                          className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black text-stone-950 hover:bg-amber-400 cursor-pointer"
+                        >
+                          Investigar ahora
+                        </button>
+                      ) : (
+                        <span className="text-[10px] text-stone-400">Consulta el expediente para investigarla</span>
+                      )}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-stone-300">
+                      {linkedClue.revealed
+                        ? <>«{linkedClue.secret}» · Favorece a <strong className="text-amber-200">{ROLE_LABELS[linkedClue.favoredRole]}</strong>. El jurado la tendrá en cuenta al valorar este testimonio.</>
+                        : <>{linkedClue.hint} Investigarla confirma el hallazgo; después, el jurado lo tendrá en cuenta cada vez que este tema vuelva al estrado.</>}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -345,10 +444,10 @@ export default function App() {
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold uppercase text-rose-300">
-                      ⚖️ Defensa de la Víctima
+                      ⚖️ Acusación
                     </span>
-                    <span className="font-mono-code text-sm font-black text-white">
-                      Fuerza: {gameState.lastResolution.prosScore}
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-amber-200">
+                      {gameState.lastResolution.prosScore >= 2 ? 'Alegato convincente' : 'Alegato moderado'}
                     </span>
                   </div>
                   <div className="text-base font-bold text-stone-100">
@@ -368,10 +467,10 @@ export default function App() {
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold uppercase text-sky-300">
-                      🛡️ Defensa del Acusado
+                      🛡️ Defensa
                     </span>
-                    <span className="font-mono-code text-sm font-black text-white">
-                      Fuerza: {gameState.lastResolution.defScore}
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-amber-200">
+                      {gameState.lastResolution.defScore >= 2 ? 'Alegato convincente' : 'Alegato moderado'}
                     </span>
                   </div>
                   <div className="text-base font-bold text-stone-100">
@@ -383,9 +482,25 @@ export default function App() {
                 </div>
               </div>
             )}
+            {isResolution && gameState.lastResolution && (
+              <div className="rounded-xl border border-amber-400/25 bg-amber-950/20 px-4 py-3 text-sm text-amber-100">
+                <strong>Qué inclinó la balanza:</strong>{' '}
+                {gameState.lastResolution.winner === 'tie'
+                  ? 'Ambos bandos convencieron por igual; el juez puede desempatar.'
+                  : `${gameState.lastResolution.winner === ROLES.PROSECUTION ? 'La acusación' : 'La defensa'} presentó el alegato más convincente y la balanza se inclinó a su favor.`}
+                {(gameState.lastResolution.prosClueBonus || gameState.lastResolution.defClueBonus) > 0 && (
+                  <span> El hallazgo «{gameState.lastResolution.linkedClue?.title}» respaldó a {[
+                    gameState.lastResolution.prosClueBonus ? 'la acusación' : '',
+                    gameState.lastResolution.defClueBonus ? 'la defensa' : ''
+                  ].filter(Boolean).join(' y ')}.</span>
+                )}
+                {gameState.lastResolution.prosecutionAction?.type === 'objection' && gameState.lastResolution.defenseAction?.type !== 'objection' && <span> La objeción de la acusación debilitó el alegato de la defensa.</span>}
+                {gameState.lastResolution.defenseAction?.type === 'objection' && gameState.lastResolution.prosecutionAction?.type !== 'objection' && <span> La objeción de la defensa debilitó el alegato de la acusación.</span>}
+              </div>
+            )}
           </div>
 
-          <div className="bg-[#121622]/95 border border-amber-500/30 rounded-2xl p-4 shadow-xl shrink-0">
+            <div className="courtroom-panel bg-[#121622]/95 border border-amber-500/30 rounded-2xl p-4 shadow-xl shrink-0">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2.5">
                 <RoleAvatar role={myRole} size="sm" />
@@ -395,17 +510,6 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2">
-                {['¡OBJECIÓN!', '¡PROTESTO!'].map((label) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => sendReaction(label)}
-                    className="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-700 border border-rose-500/40 text-rose-100 text-xs font-bold cursor-pointer"
-                  >
-                    {label}
-                  </button>
-                ))}
-
                 {isDispute && mode === 'sandbox' && !hasAnyBots && isLawyer && me.confirmed && (
                   <button
                     onClick={() => switchSandboxRole(rivalRole)}
@@ -425,7 +529,9 @@ export default function App() {
                     <span>
                       {mode === 'online' && myReadyForNext && myRole !== ROLES.JUDGE
                         ? 'ESPERANDO...'
-                        : 'SIGUIENTE TESTIMONIO'}
+                        : gameState.juryVote === null && !gameState.bots.jury
+                          ? 'ESPERANDO VOTO DEL JURADO'
+                          : 'SIGUIENTE TESTIMONIO'}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -434,9 +540,14 @@ export default function App() {
             </div>
 
             {isDispute && isLawyer && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {myActions.map((act) => {
-                  const chosen = me.selectedActionId === act.id;
+              <section>
+                <div className="mb-2">
+                  <h3 className="font-serif-court text-sm font-bold text-amber-100">Tu respuesta a {scene?.witness}</h3>
+                  <p className="text-[11px] text-stone-400">Elige qué argumento presentar al jurado.</p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {myActions.map((act) => {
+                  const chosen = (me.confirmed ? me.selectedActionId : pendingActionId) === act.id;
                   return (
                     <button
                       key={act.id}
@@ -444,9 +555,10 @@ export default function App() {
                       disabled={me.confirmed}
                       onClick={() => {
                         courtAudio.playCardSound();
-                        selectAction(act.id);
+                        setPendingActionId(act.id);
                       }}
-                      className={`p-3.5 rounded-xl border-2 text-left transition flex items-start gap-3 ${
+                      aria-pressed={chosen}
+                      className={`courtroom-action p-3.5 rounded-xl border-2 text-left transition flex items-start gap-3 ${
                         chosen
                           ? 'bg-emerald-950/50 border-emerald-400 ring-2 ring-emerald-400/40'
                           : me.confirmed
@@ -466,15 +578,44 @@ export default function App() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-sm text-amber-50">{act.label}</span>
-                          <span className="px-2 py-0.5 rounded bg-black/40 text-amber-300 font-mono-code text-xs font-bold shrink-0">
-                            +{act.impact}
-                          </span>
+                          {act.type !== 'objection' && (
+                            <span className="px-2 py-0.5 rounded bg-black/40 text-amber-300 text-[10px] font-bold uppercase tracking-wide shrink-0">
+                              {act.impact >= 2 ? 'Convincente' : 'Moderado'}
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-stone-300 mt-1">{act.detail}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/10 text-[10px] uppercase tracking-wide text-stone-300">
+                            {act.type === 'objection' ? 'Objeción' : act.type === 'evidence' ? 'Prueba' : act.type === 'contradiction' ? 'Contradicción' : 'Argumento'}
+                          </span>
+                          {act.type === 'objection' && (
+                            <span className="text-[10px] text-rose-200">Debilita el alegato rival, salvo que también objete.</span>
+                          )}
+                        </div>
                       </div>
                     </button>
                   );
-                })}
+                  })}
+                </div>
+              </section>
+            )}
+
+            {isDispute && isLawyer && !me.confirmed && pendingAction && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/35 bg-emerald-950/25 p-3">
+                <p className="text-xs text-emerald-100">Vas a presentar: <strong>{pendingAction.label}</strong>. Puedes cambiar de elección antes de confirmar.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    courtAudio.playCardSound();
+                    selectAction(pendingAction.id);
+                    setPendingActionId(null);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-black text-stone-950 hover:bg-emerald-400 cursor-pointer"
+                >
+                  <Check className="w-4 h-4" />
+                  Presentar alegato
+                </button>
               </div>
             )}
 
@@ -492,7 +633,7 @@ export default function App() {
           <div className="w-full max-w-lg bg-[#111520] border border-amber-500/40 rounded-2xl p-5 shadow-2xl flex flex-col max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-3">
               <span className="font-serif-court text-base font-bold text-amber-200">
-                Expediente Cluedo
+                Expediente del caso
               </span>
               <button
                 onClick={() => setShowCluedo(false)}
@@ -505,7 +646,7 @@ export default function App() {
               caseFile={gameState.caseFile}
               phase={gameState.phase}
               myRole={myRole}
-              investigatedThisTurn={isLawyer ? me.investigatedThisTurn : false}
+                investigatedThisTurn={isLawyer ? me.investigatedThisTurn : myRole === ROLES.JUDGE && gameState.judgeInvestigatedThisTurn}
               confirmed={isLawyer ? me.confirmed : false}
               onInvestigate={(id) => {
                 investigate(id);
@@ -538,6 +679,8 @@ export default function App() {
           winner={gameState.winner}
           winReason={gameState.winReason}
           juryScale={gameState.juryScale}
+          lastResolution={gameState.lastResolution}
+          juryVote={gameState.juryVote}
           myRole={myRole}
           onRematch={rematch}
           onLeave={leaveMatch}

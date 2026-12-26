@@ -165,6 +165,11 @@ io.on('connection', (socket) => {
     if (!found) return;
     const { room, role } = found;
 
+    if (room.gameState.juryVote === null && !room.gameState.bots.jury) {
+      if (typeof callback === 'function') callback({ ok: false, error: 'El jurado debe votar antes de continuar.' });
+      return;
+    }
+
     const judgeIsHuman = Boolean(room.sockets[ROLES.JUDGE]);
     if (judgeIsHuman && role === ROLES.JUDGE) {
       const res = advanceToNextTurn(room.gameState);

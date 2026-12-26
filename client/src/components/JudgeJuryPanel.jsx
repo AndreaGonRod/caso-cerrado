@@ -52,8 +52,8 @@ export function JudgeJuryPanel({
           <div className="text-xs text-stone-200">
             {isResolution
               ? juryVote === null
-                ? 'Has escuchado ambos alegatos. ¿Hacia dónde inclinas el veredicto?'
-                : `Voto emitido (${juryVote > 0 ? '+1 Culpable' : juryVote < 0 ? '-1 Inocente' : '0 Neutral'}).`
+                ? 'Escucha los dos alegatos y decide: ¿culpable, inocente o neutral? Tu voto inclina la balanza.'
+                : `Voto emitido: ${juryVote > 0 ? 'culpable' : juryVote < 0 ? 'inocente' : 'neutral'}.`
               : 'Escucha a los testigos y espera a que ambas partes presenten su alegato.'}
           </div>
 
@@ -63,19 +63,19 @@ export function JudgeJuryPanel({
                 onClick={() => onCastJuryVote(-1)}
                 className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer"
               >
-                Inocente (-1)
+                INOCENTE
               </button>
               <button
                 onClick={() => onCastJuryVote(0)}
                 className="px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-100 text-xs font-bold cursor-pointer"
               >
-                Neutral (0)
+                NEUTRAL
               </button>
               <button
                 onClick={() => onCastJuryVote(1)}
                 className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
               >
-                Culpable (+1)
+                CULPABLE
               </button>
             </div>
           )}
@@ -91,7 +91,7 @@ export function JudgeJuryPanel({
                 ? isTie && !judgeUsedTieBreak
                   ? 'El asalto terminó en empate. Decide quién tiene la razón o pasa al siguiente testimonio.'
                   : 'Revisa el resultado y pulsa SIGUIENTE para llamar al próximo testigo.'
-                : 'Puedes abrir "Pistas" arriba para ordenar un peritaje durante el interrogatorio.'}
+                : 'Puedes abrir el expediente o investigar la pista vinculada al testimonio actual.'}
             </span>
           </div>
 
@@ -101,13 +101,13 @@ export function JudgeJuryPanel({
                 onClick={() => onBreakTie(ROLES.PROSECUTION)}
                 className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
               >
-                Favorecer Víctima (+1)
+                Favorecer acusación
               </button>
               <button
                 onClick={() => onBreakTie(ROLES.DEFENSE)}
                 className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer"
               >
-                Favorecer Acusado (-1)
+                Favorecer defensa
               </button>
             </div>
           )}

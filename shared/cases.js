@@ -361,13 +361,17 @@ export const PRESET_CASES = [
   }
 ];
 
-export function createCustomCase({ title, victim, accused, summary }) {
+export function createCustomCase({ title, victim, accused, summary, prosecutionClue, defenseClue }) {
   const cleanTitle = (title || '').trim() || 'Caso Especial del Tribunal';
   const cleanVictim = (victim || '').trim() || 'Parte Demandante';
   const cleanAccused = (accused || '').trim() || 'Parte Acusada';
   const cleanSummary =
     (summary || '').trim() ||
     `Juicio oral abierto entre ${cleanVictim} y ${cleanAccused} ante el tribunal.`;
+  const cleanProsecutionClue = (prosecutionClue || '').trim() ||
+    `Un registro sitúa a ${cleanAccused} cerca del lugar de los hechos.`;
+  const cleanDefenseClue = (defenseClue || '').trim() ||
+    `Hay un vacío en el registro que deja abierta otra explicación.`;
 
   return {
     id: `custom_${Date.now()}`,
@@ -378,45 +382,45 @@ export function createCustomCase({ title, victim, accused, summary }) {
     summary: cleanSummary,
     scenes: [
       {
-        witness: 'Testigo Principal',
+        witness: 'Investigador del caso',
         avatar: '🕵️',
-        statement: `«Estuve presente cuando ocurrieron los hechos entre ${cleanVictim} y ${cleanAccused}.»`,
+        statement: `«Abrimos el caso “${cleanTitle}”. Esto es lo que consta hasta ahora: ${cleanSummary}»`,
         prosecutionActions: [
-          { id: 'cp1', label: 'Presentar Prueba Material', detail: 'Vincula directamente al acusado.', impact: 2, type: 'evidence' },
-          { id: 'cp2', label: 'Presionar al testigo', detail: 'Exige detalles concretos del horario.', impact: 1, type: 'argument' }
+          { id: 'cp1', label: `Vincular a ${cleanAccused}`, detail: 'Presentas el indicio principal de la investigación.', impact: 2, type: 'evidence' },
+          { id: 'cp2', label: 'Reforzar el móvil', detail: `Defiendes la versión de ${cleanVictim}.`, impact: 1, type: 'argument' }
         ],
         defenseActions: [
-          { id: 'cd1', label: 'Presentar Coartada', detail: 'Demuestra que estaba en otro lugar.', impact: 2, type: 'contradiction' },
-          { id: 'cd2', label: '¡Objeción! Testimonio impreciso', detail: 'Resta fuerza a la acusación.', impact: 1, type: 'objection' }
+          { id: 'cd1', label: 'Impugnar el indicio', detail: 'Cuestionas si la prueba basta para identificar al responsable.', impact: 2, type: 'contradiction' },
+          { id: 'cd2', label: 'Objeción: falta contexto', detail: 'Reduce la fuerza del alegato de la acusación.', impact: 1, type: 'objection' }
         ]
       },
       {
-        witness: 'Perito del Caso',
+        witness: 'Perito del caso',
         avatar: '📋',
-        statement: `«Hemos analizado los indicios recogidos en "${cleanTitle}".»`,
+        statement: '«Los indicios se pueden interpretar de más de una forma; revisaré la evidencia y el contexto.»',
         prosecutionActions: [
-          { id: 'cp3', label: 'Destacar informe técnico', detail: 'Confirma la versión de la víctima.', impact: 2, type: 'evidence' },
-          { id: 'cp4', label: '¡Objeción! Desacato', detail: 'Bloquea la excusa de la defensa.', impact: 1, type: 'objection' }
+          { id: 'cp3', label: 'Corroborar el indicio', detail: 'Subrayas que las pruebas del expediente coinciden.', impact: 2, type: 'evidence' },
+          { id: 'cp4', label: 'Objeción: pura especulación', detail: 'Pides que la defensa sostenga su explicación con pruebas.', impact: 1, type: 'objection' }
         ],
         defenseActions: [
-          { id: 'cd3', label: 'Impugnar procedimiento', detail: 'Señala errores en la recogida de pruebas.', impact: 2, type: 'objection' },
-          { id: 'cd4', label: 'Invocar Duda Razonable', detail: 'Las pruebas no son concluyentes.', impact: 2, type: 'argument' }
+          { id: 'cd3', label: 'Exigir cadena de custodia', detail: 'Señalas un posible problema con el procedimiento.', impact: 2, type: 'objection' },
+          { id: 'cd4', label: 'Presentar otra explicación', detail: 'Apuntas a una duda que todavía no se ha resuelto.', impact: 2, type: 'argument' }
         ]
       }
     ],
     clues: [
       {
-        id: 'clue_1',
-        title: `Indicio de ${cleanTitle}`,
-        hint: 'Documento inicial del expediente.',
-        secret: `Confirma un detalle clave a favor de ${cleanVictim}.`,
+        id: 'clue_custom_prosecution',
+        title: `Indicio: ${cleanVictim}`,
+        hint: 'Un hallazgo que refuerza la acusación.',
+        secret: cleanProsecutionClue,
         favoredRole: 'prosecution'
       },
       {
-        id: 'clue_2',
-        title: `Coartada de ${cleanAccused}`,
-        hint: 'Registro de última hora.',
-        secret: `Aporta una duda seria sobre la culpabilidad de ${cleanAccused}.`,
+        id: 'clue_custom_defense',
+        title: `Duda: ${cleanAccused}`,
+        hint: 'Un hallazgo que debilita la certeza de la acusación.',
+        secret: cleanDefenseClue,
         favoredRole: 'defense'
       }
     ]

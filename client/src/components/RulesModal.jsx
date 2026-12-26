@@ -33,7 +33,7 @@ export function RulesModal({ onClose }) {
             <div>
               <h3 className="font-bold text-sky-200 mb-0.5">2. Investiga Pistas y Elige tu Respuesta</h3>
               <p className="text-stone-400 text-xs leading-relaxed">
-                Puedes investigar <strong>1 pista Cluedo</strong> por turno (botón <em>Pistas</em>) para descubrir secretos que fortalecen a tu bando, y luego elegir <strong>tu alegato u objeción</strong> en la parte inferior.
+                Cada testimonio señala una pista concreta. Ábrela desde el testimonio o el <em>Expediente</em>; puedes investigar <strong>1 pista por turno</strong>. Si la descubres, el jurado la tendrá en cuenta cuando valore ese tema. Después eliges tu alegato; ambos bandos lo revelan a la vez.
               </p>
             </div>
           </div>
@@ -43,7 +43,7 @@ export function RulesModal({ onClose }) {
             <div>
               <h3 className="font-bold text-emerald-200 mb-0.5">3. Veredicto del Jurado</h3>
               <p className="text-stone-400 text-xs leading-relaxed">
-                Quien presente el argumento más sólido inclina la balanza hacia <strong>Culpable (+5)</strong> o <strong>Inocente (-5)</strong>. Gana quien alcance su extremo o domine al final del Turno 6.
+                La acusación y la defensa presentan un alegato. El juez resuelve los empates y el jurado vota <strong>culpable, inocente o neutral</strong>. Cada decisión inclina la balanza; si no llega a un extremo, su posición al final del sexto turno decide el veredicto.
               </p>
             </div>
           </div>
